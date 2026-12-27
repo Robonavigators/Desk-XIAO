@@ -1,0 +1,32 @@
+name: Firmware build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config set directories.user "$RUNNER_TEMP/arduino-user"
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.5
+          arduino-cli lib install "TFT_eSPI" "ArduinoJson" "PubSubClient" "DHT sensor library" "Adafruit Unified Sensor"
+          cp config/TFT_eSPI_User_Setup.h "$RUNNER_TEMP/arduino-user/libraries/TFT_eSPI/User_Setup.h"
+      - name: Check embedded dashboard
+        run: |
+          python3 tools/embed_dashboard.py
+          git diff --exit-code -- firmware/Desk-XIAO/Dashboard.cpp
+      - name: Compile for XIAO ESP32-S3
+        run: arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 firmware/Desk-XIAO

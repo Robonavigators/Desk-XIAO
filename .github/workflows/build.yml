@@ -27,6 +27,6 @@ jobs:
       - name: Check embedded dashboard
         run: |
           python3 tools/embed_dashboard.py
-          git diff --exit-code -- firmware/Desk-XIAO/Dashboard.cpp
+          git diff --exit-code -- Firmware/Desk-XIAO/Dashboard.cpp
       - name: Compile for XIAO ESP32-S3
-        run: arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 firmware/Desk-XIAO
+        run: arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 Firmware/Desk-XIAO

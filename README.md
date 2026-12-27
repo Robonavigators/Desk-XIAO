@@ -35,7 +35,7 @@ D6, D7 and D9 are unused in the default configuration. Connect all module ground
 ## Build and upload
 
 1. Clone this repository.
-2. Open `firmware/Desk-XIAO/Desk-XIAO.ino` in Arduino IDE.
+2. Open `Firmware/Desk-XIAO/Desk-XIAO.ino` in Arduino IDE.
 3. Install the **esp32 by Espressif Systems** board package (3.x) and select **XIAO_ESP32S3**.
 4. Install these libraries through the Library Manager:
    - TFT_eSPI
@@ -94,7 +94,7 @@ The internal MQTT topic and NVS namespace still use `deskbuddy` for compatibilit
 
 ## Source layout
 
-The firmware is split into small C++ modules under [firmware/Desk-XIAO](firmware/Desk-XIAO). The main sketch handles startup and the control loop. Settings, network recovery, display, touch, weather, alarms, MQTT and the web server live in their own files.
+The firmware is split into small C++ modules under [Firmware/Desk-XIAO](Firmware/Desk-XIAO). The main sketch handles startup and the control loop. Settings, network recovery, display, touch, weather, alarms, MQTT and the web server live in their own files.
 
 To change the dashboard, edit [web/dashboard.html](web/dashboard.html) and regenerate the embedded C++ file:
 

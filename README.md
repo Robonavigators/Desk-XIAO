@@ -1,5 +1,13 @@
 # Desk-XIAO
 
+[![Firmware build](https://github.com/Robonavigators/Desk-XIAO/actions/workflows/build.yml/badge.svg)](https://github.com/Robonavigators/Desk-XIAO/actions/workflows/build.yml)
+![Hardware](https://img.shields.io/badge/Hardware-XIAO%20ESP32--S3-008C95)
+![Arduino ESP32](https://img.shields.io/badge/Arduino--ESP32-3.x-00979D?logo=arduino&logoColor=white)
+![C++](https://img.shields.io/badge/C%2B%2B-00599C?logo=cplusplus&logoColor=white)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-MQTT-18BCF2?logo=homeassistant&logoColor=white)
+![Status](https://img.shields.io/badge/Status-In%20development-orange)
+[![MIT License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+
 A small desk companion built around the Seeed Studio XIAO ESP32-S3. It keeps the time, shows the weather and room conditions, runs alarms, and has a pair of animated robot eyes. Everything is configured from a web page served by the board itself.
 
 Desk-XIAO started out as Smart_Xiao_Hub. The idea was to make something useful enough to leave on a desk every day, without needing a cloud account or a phone app.

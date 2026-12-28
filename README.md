@@ -1,6 +1,5 @@
 # Desk-XIAO
 
-[![Firmware build](https://github.com/Robonavigators/Desk-XIAO/actions/workflows/build.yml/badge.svg)](https://github.com/Robonavigators/Desk-XIAO/actions/workflows/build.yml)
 ![Hardware](https://img.shields.io/badge/Hardware-XIAO%20ESP32--S3-008C95)
 ![Arduino ESP32](https://img.shields.io/badge/Arduino--ESP32-3.x-00979D?logo=arduino&logoColor=white)
 ![C++](https://img.shields.io/badge/C%2B%2B-00599C?logo=cplusplus&logoColor=white)

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DESK_XIAO_DISPLAY_H
+#define DESK_XIAO_DISPLAY_H
 #include "State.h"
 
 extern bool pwmAvailable;
@@ -8,3 +9,5 @@ void initializeBacklight();
 void initializeDisplay();
 void renderDisplay();
 String weatherName(int code, bool owm);
+
+#endif // DESK_XIAO_DISPLAY_H

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DESK_XIAO_CONFIG_H
+#define DESK_XIAO_CONFIG_H
 #include <Arduino.h>
 
 // ======================================================
@@ -67,3 +68,5 @@ enum QuickActionId : uint8_t {
   ACTION_RESTART = 5,
   ACTION_EXIT = 6
 };
+
+#endif // DESK_XIAO_CONFIG_H

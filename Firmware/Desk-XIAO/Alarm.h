@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DESK_XIAO_ALARM_H
+#define DESK_XIAO_ALARM_H
 #include "State.h"
 
 extern bool toneTestActive;
@@ -12,3 +13,5 @@ void dismissAlarm();
 void updateBuzzer();
 void initializeBuzzer();
 void checkAlarms();
+
+#endif // DESK_XIAO_ALARM_H

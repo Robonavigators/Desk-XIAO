@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DESK_XIAO_STATE_H
+#define DESK_XIAO_STATE_H
 #include "Config.h"
 
 #include <WiFi.h>
@@ -178,3 +179,5 @@ extern portMUX_TYPE alarmMux;
 extern const char* SCREEN_NAMES[SCREEN_COUNT];
 extern const char* QUICK_ACTIONS[QUICK_ACTION_COUNT];
 extern const char* TONE_NAMES[TONE_COUNT];
+
+#endif // DESK_XIAO_STATE_H

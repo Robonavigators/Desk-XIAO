@@ -56,13 +56,13 @@ The sketch and its companion C++ files must stay together in the `Desk-XIAO` fol
 
 ### Precompiled firmware
 
-Successful builds are available as GitHub Actions artifacts. Successful builds from the main branch also publish a [development prerelease](https://github.com/Robonavigators/Desk-XIAO/releases), with these files:
+Successful builds are available as GitHub Actions artifacts. Successful builds from the main branch also publish a [development release](https://github.com/Robonavigators/Desk-XIAO/releases), with these files:
 
 - `desk-xiao-s3-full.bin` — merged image for a complete flash.
 - `desk-xiao-s3-app.bin` — application only, for an existing compatible bootloader and partition layout.
 - `SHA256SUMS.txt` — checksums for both binaries.
 
-These are development builds, not stable releases.
+The newest successful main-branch build is marked Latest on GitHub. This does not mean the firmware is hardware-tested or stable.
 
 ## First boot
 

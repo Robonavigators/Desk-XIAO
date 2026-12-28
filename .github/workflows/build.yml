@@ -73,10 +73,8 @@ jobs:
         run: |
           mkdir -p dist
           cp "$RUNNER_TEMP/desk-xiao-build/Desk-XIAO.ino.merged.bin" dist/desk-xiao-s3-full.bin
-          cp "$RUNNER_TEMP/desk-xiao-build/Desk-XIAO.ino.bin" dist/desk-xiao-s3-app.bin
           test -s dist/desk-xiao-s3-full.bin
-          test -s dist/desk-xiao-s3-app.bin
-          (cd dist && sha256sum *.bin > SHA256SUMS.txt)
+          (cd dist && sha256sum desk-xiao-s3-full.bin > SHA256SUMS.txt)
 
       - name: Upload firmware binaries
         uses: actions/upload-artifact@v4
@@ -114,5 +112,5 @@ jobs:
             gh release create "$tag" dist/*.bin dist/SHA256SUMS.txt \
               --target "$GITHUB_SHA" --latest \
               --title "Desk-XIAO development ${GITHUB_SHA:0:12}" \
-              --notes "Compiled for XIAO ESP32-S3. Development build; physical hardware testing is pending. Not a stable release. The full image includes bootloader, partition table and application; the app image is for an existing compatible installation."
+              --notes "Compiled for XIAO ESP32-S3. Development build; physical hardware testing is pending. Not a stable release. The merged image includes bootloader, partition table and application."
           fi

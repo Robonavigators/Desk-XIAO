@@ -65,4 +65,53 @@ jobs:
           git diff --exit-code -- Firmware/Desk-XIAO/Dashboard.cpp
 
       - name: Compile for XIAO ESP32-S3
-        run: arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 Firmware/Desk-XIAO
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 \
+            --output-dir "$RUNNER_TEMP/desk-xiao-build" Firmware/Desk-XIAO
+
+      - name: Prepare firmware binaries
+        run: |
+          mkdir -p dist
+          cp "$RUNNER_TEMP/desk-xiao-build/Desk-XIAO.ino.merged.bin" dist/desk-xiao-s3-full.bin
+          cp "$RUNNER_TEMP/desk-xiao-build/Desk-XIAO.ino.bin" dist/desk-xiao-s3-app.bin
+          test -s dist/desk-xiao-s3-full.bin
+          test -s dist/desk-xiao-s3-app.bin
+          (cd dist && sha256sum *.bin > SHA256SUMS.txt)
+
+      - name: Upload firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: desk-xiao-s3-firmware
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download compiled firmware
+        uses: actions/download-artifact@v4
+        with:
+          name: desk-xiao-s3-firmware
+          path: dist
+
+      - name: Verify firmware checksums
+        run: cd dist && sha256sum -c SHA256SUMS.txt
+
+      - name: Publish development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="dev-${GITHUB_SHA:0:12}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.bin dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$tag" dist/*.bin dist/SHA256SUMS.txt \
+              --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Desk-XIAO development ${GITHUB_SHA:0:12}" \
+              --notes "Compiled for XIAO ESP32-S3. Development build; physical hardware testing is pending. Not a stable release. The full image includes bootloader, partition table and application; the app image is for an existing compatible installation."
+          fi

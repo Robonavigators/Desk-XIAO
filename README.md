@@ -11,7 +11,7 @@ A small desk companion built around the Seeed Studio XIAO ESP32-S3. It keeps the
 
 Desk-XIAO started out as Smart_Xiao_Hub. The idea was to make something useful enough to leave on a desk every day, without needing a cloud account or a phone app.
 
-**Status:** Development firmware. The source is now available, but the hardware and full firmware build still need verification. There is no stable release yet.
+**Status:** Development firmware. The firmware passes the automated XIAO ESP32-S3 build, but physical hardware testing is still pending. There is no stable release yet.
 
 ## Hardware
 
@@ -53,6 +53,16 @@ D6, D7 and D9 are unused in the default configuration. Connect all module ground
 6. Select the board's USB port, verify the sketch, then upload.
 
 The sketch and its companion C++ files must stay together in the `Desk-XIAO` folder. Do not copy just the `.ino` file.
+
+### Precompiled firmware
+
+Successful builds are available as GitHub Actions artifacts. Successful builds from the main branch also publish a [development prerelease](https://github.com/Robonavigators/Desk-XIAO/releases), with these files:
+
+- `desk-xiao-s3-full.bin` — merged image for a complete flash.
+- `desk-xiao-s3-app.bin` — application only, for an existing compatible bootloader and partition layout.
+- `SHA256SUMS.txt` — checksums for both binaries.
+
+These are development builds, not stable releases.
 
 ## First boot
 

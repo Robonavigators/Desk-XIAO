@@ -27,48 +27,140 @@ The project started as Smart_Xiao_Hub and has grown into Desk-XIAO. The idea is 
 - **Wi-Fi recovery:** Reconnect to saved networks automatically or open a setup hotspot when a connection cannot be restored.
 - **Home Assistant:** Optionally connect Desk-XIAO to an MQTT broker for monitoring and supported controls.
 
-## Getting started
+## Contents
 
-Choose how you want to install Desk-XIAO.
+- [Hardware and wiring](#hardware-and-wiring)
+- [Flashing and building](#flashing-and-building)
+- [First boot](#first-boot)
+- [Dashboard](#dashboard)
+- [Screens and touch controls](#screens-and-touch-controls)
+- [Weather and alarms](#weather-and-alarms)
+- [Wi-Fi recovery](#wi-fi-recovery)
+- [Home Assistant](#home-assistant)
+- [Troubleshooting](#troubleshooting)
+- [Firmware development](#firmware-development)
+- [Privacy and network security](#privacy-and-network-security)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
 
-### 1. Download the firmware
+## Hardware and wiring
 
-If you only want to flash the device, download the compiled firmware rather than building the code yourself.
+Desk-XIAO is designed for the Seeed Studio XIAO ESP32-S3. The current default configuration uses the following modules:
 
-[Download the latest firmware (.bin)](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/desk-xiao-s3-full.bin)
-
-The release also includes a SHA-256 checksum. Use the merged firmware image with a compatible ESP32 flashing tool, starting at flash address `0x0`. This is a full flash image, so back up any important existing board data first.
-
-For a complete walkthrough, see [Flashing and building](Docs/Flashing-and-Building.md).
-
-### 2. Get the hardware
-
-| Component | What it does |
+| Component | Specification |
 | --- | --- |
-| Seeed Studio XIAO ESP32-S3 | Runs the firmware and connects to Wi-Fi |
-| 1.8-inch ST7735 SPI TFT (160 × 128) | Displays the clock, weather and other screens |
-| DHT11 | Measures room temperature and humidity |
-| TTP223 (active HIGH) | Provides touch controls |
-| Three-pin passive buzzer | Plays alarm sounds |
-| USB power supply | Powers the board |
+| Microcontroller | XIAO ESP32-S3 |
+| Display | 1.8-inch ST7735 SPI TFT, 160 × 128 in landscape |
+| Room sensor | DHT11 |
+| Touch input | TTP223, active HIGH |
+| Audio | Three-pin passive PWM buzzer |
+| Power | USB power supply and appropriate module supplies |
 
-No speaker, amplifier, microphone or I2S audio hardware is required.
+### Wiring
 
-See the [hardware guide](Docs/Hardware.md) for the full pin mapping and wiring notes.
+Use the D-pin labels printed on the XIAO board. These are not the same as the ESP32-S3's raw GPIO numbers.
 
-### 3. Set up Desk-XIAO
+| Component | Signal | XIAO pin | GPIO |
+| --- | --- | --- | --- |
+| TFT | CS | D0 | 1 |
+| TFT | DC / A0 | D1 | 2 |
+| TFT | RST / RES | D2 | 3 |
+| DHT11 | DATA | D3 | 4 |
+| TTP223 | OUT | D4 | 5 |
+| Passive buzzer | SIG | D5 | 6 |
+| TFT | SCLK | D8 | 7 |
+| TFT | MOSI / DIN | D10 | 9 |
 
-1. Power on the device.
-2. Connect to its Wi-Fi hotspot named `Desk-XIAO-XXXX`. The last four characters come from the device's MAC address.
-3. Enter the password shown on the display.
-4. Open [http://192.168.4.1](http://192.168.4.1) in a browser.
-5. Choose your Wi-Fi network and enter its password. Set your location for weather, then save the settings.
+D6, D7 and D9 are unused in the default build. The TFT does not require a MISO connection in this setup.
 
-After the device reconnects to your network, open [http://desk-xiao.local](http://desk-xiao.local). If that address does not work, use the board's IP address instead.
+Connect all module grounds to a shared ground. Confirm each module's supply voltage before wiring and use 3.3 V-compatible signals at the XIAO GPIOs. The TFT backlight needs an appropriate supply and current handling for the specific display module. A bare DHT11 may need a suitable data pull-up resistor; check the module's documentation. Disconnect power before making wiring changes.
 
-The regular dashboard is read-only. To change settings, open Wi-Fi Setup from the touch sensor's quick actions menu and join the setup hotspot.
+### Display configuration
 
-### 4. Use the touch sensor
+The firmware uses TFT_eSPI. Copy the repository's [User_Setup configuration](config/TFT_eSPI_User_Setup.h) to the library's `User_Setup.h` when building. Display variants can differ in tab type, offsets, color order and orientation. The default firmware targets a landscape ST7735 panel; verify it on real hardware.
+
+The default configuration uses a fixed backlight. The optional BC558 PWM backlight driver and discrete status LED are disabled. Do not enable both on D6.
+
+The TTP223 is configured with `INPUT_PULLDOWN` and treats HIGH as a touch. Use a module configured for momentary active-HIGH operation rather than toggle mode.
+
+> Wiring and display behavior have not yet been verified on the physical prototype.
+
+No microphone, speaker, amplifier or I2S audio hardware is required.
+
+## Flashing and building
+
+### Flash a precompiled binary
+
+1. Visit [GitHub Releases](https://github.com/Robonavigators/Desk-XIAO/releases/latest).
+2. Download [desk-xiao-s3-full.bin](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/desk-xiao-s3-full.bin) and its [SHA256SUMS.txt](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/SHA256SUMS.txt).
+3. Connect the XIAO ESP32-S3 over USB.
+4. Select the correct ESP32-S3 board and serial port in your flashing tool. Flash the merged image at address `0x0`.
+5. Reset the board and follow the [first boot instructions](#first-boot).
+
+This is a full flash image containing the bootloader, partition table and application. Flashing it can overwrite existing settings and other flash data. Back up anything you need before proceeding. The newest build is marked Latest, but it is development firmware, not hardware-validated stable firmware.
+
+If the serial port does not appear, check the USB cable and try the board's documented bootloader procedure.
+
+On Linux, you can verify the downloaded file from the directory containing it:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+On macOS you can use `shasum -a 256 -c SHA256SUMS.txt`.
+
+### Build with Arduino IDE
+
+1. Clone the repository or download its source.
+2. Install the **esp32 by Espressif Systems** board package. Add the Espressif package index to Arduino IDE's Boards Manager URLs if necessary: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
+3. Select **XIAO_ESP32S3**.
+4. Install the libraries listed below with the Library Manager.
+5. Copy [TFT_eSPI_User_Setup.h](config/TFT_eSPI_User_Setup.h) to the TFT_eSPI library's `User_Setup.h`. Verify the display variant.
+6. Open [Desk-XIAO.ino](Firmware/Desk-XIAO/Desk-XIAO.ino). Keep the .ino file and all companion C++ files in the same folder.
+7. Select the USB port, verify the sketch, and upload.
+
+#### Dependency versions
+
+GitHub Actions uses the following version pins:
+
+| Package or library | Version |
+| --- | --- |
+| ESP32 board package | 3.3.5 |
+| TFT_eSPI | 2.5.43 |
+| ArduinoJson | 7.4.3 |
+| PubSubClient | 2.8 |
+| DHT sensor library | 1.4.7 |
+| Adafruit Unified Sensor | 1.2.0 |
+
+WiFi, WebServer, ESPmDNS, DNSServer, Preferences, HTTPClient, WiFiClientSecure and ArduinoOTA are provided by the ESP32 board package.
+
+### Build with Arduino CLI
+
+With the board package and libraries installed, and TFT_eSPI configured, run from the repository root:
+
+```sh
+arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 Firmware/Desk-XIAO
+```
+
+The [GitHub Actions workflow](.github/workflows/build.yml) installs the required packages, caches dependencies, checks that the embedded dashboard matches its HTML source, compiles the firmware and publishes the merged binary and checksum after a successful main-branch build. Pull request builds do not publish releases.
+
+## First boot
+
+The display shows **Desk-XIAO** and **Starting...** while the device starts and waits for Wi-Fi or the setup hotspot.
+
+With no saved Wi-Fi configuration, Desk-XIAO opens its own setup access point. Its name is `Desk-XIAO-XXXX`, with the last four hexadecimal characters of the Wi-Fi station MAC address.
+
+Join this hotspot using the random password shown on the display and open [http://192.168.4.1](http://192.168.4.1). Choose a 2.4 GHz Wi-Fi network, enter the password, and configure your location. You can also save a backup Wi-Fi network. Save and let the device restart.
+
+## Dashboard
+
+On the regular network, open [http://desk-xiao.local](http://desk-xiao.local) or use the IP address assigned by your router. The dashboard shows live status information. Configuration changes and physical buzzer tests are restricted to the setup hotspot.
+
+The selected display color applies to all TFT text, including startup, alarms, status and recovery screens. Dark colors use a light background for readability; other colors use a dark background.
+
+To change Wi-Fi or other settings, triple tap the touch sensor to open quick actions, select Wi-Fi Setup with single taps and confirm with a double tap. The device restarts into a setup session.
+
+## Screens and touch controls
 
 | Gesture | Action |
 | --- | --- |
@@ -79,35 +171,138 @@ The regular dashboard is read-only. To change settings, open Wi-Fi Setup from th
 | Single tap during an alarm | Stop the alarm |
 | Double tap during an alarm | Snooze for five minutes |
 
-You can find all screen-specific controls in the [user guide](Docs/User-Guide.md).
+### Screen-specific actions
+
+| Screen | Double-tap action |
+| --- | --- |
+| Clock | Switch between 12-hour and 24-hour time |
+| Weather | Refresh the weather |
+| Forecast | Move to the next forecast day |
+| Alarms | Toggle the selected alarm |
+| Robot eyes | Change expression |
+
+A single tap moves through screens or through the saved alarms. A triple tap opens or closes quick actions during normal operation. While that menu is open, single taps move the selection and a double tap confirms it.
+
+The quick actions menu includes Wi-Fi Setup, Refresh Weather, an alarm master toggle, Robot Eyes, Clock, Restart and Exit. Restart requires confirmation.
+
+Alarm controls take priority over normal screen shortcuts.
+
+### Deep sleep
+
+The deep-sleep routine displays **Going to Deep Sleep** and **Zzz** for about 1.5 seconds before blanking the display. Deep sleep is not triggered during normal operation, so software alarms remain available.
+
+## Weather and alarms
+
+Configure your city, optional state/region and country from the setup portal. OpenWeatherMap can be enabled with an API key; Open-Meteo is used as a fallback. Weather data depends on an internet connection and the providers being available.
+
+The clock synchronizes via internet time servers. Alarms need a valid clock, and up to ten alarms can be configured. The device uses eight original PWM alert patterns through a passive buzzer.
+
+## Wi-Fi recovery
+
+If the saved network disconnects, the device tries to reconnect. A backup network can be used if configured.
+
+After roughly 30 seconds offline, the recovery hotspot opens while reconnection attempts continue. The hotspot closes once connectivity is restored. A manually requested setup session stays open for up to ten minutes while connected.
+
+While the recovery display is visible during an offline or setup-required state, triple tap to dismiss it without stopping recovery. Hold the touch sensor for about one second to bring it back and see the password again.
+
 
 ## Home Assistant
 
-Desk-XIAO can work with Home Assistant through MQTT. This is entirely optional. You can use it as a standalone clock and weather display without a Home Assistant server.
+Home Assistant integration is optional. Desk-XIAO uses MQTT Discovery, so it does not require a separate custom integration.
 
-If you already run an MQTT broker, enter the broker's details in the setup portal. Home Assistant can then discover supported entities.
+### Setup
 
-See [Home Assistant setup](Docs/Home-Assistant.md) for details.
+1. Run an MQTT broker on the local network.
+2. Enable the MQTT integration in Home Assistant and connect it to that broker.
+3. Open Desk-XIAO's setup hotspot and enter the MQTT broker address, port and credentials, where required.
+4. Save the configuration and reconnect the device to Wi-Fi.
+5. Check the MQTT integration in Home Assistant for discovered devices and entities.
 
-## Documentation
+The default MQTT port is 1883. Use your own broker's settings rather than a public broker.
 
-| Guide | Contents |
+### Supported entities
+
+The firmware provides discovery for room temperature, humidity, screen selection, alarm enable/disable and alarm activity. Backlight control is available only when the optional PWM hardware and firmware configuration are enabled.
+
+### Compatibility and security
+
+The internal MQTT topic prefix and NVS namespace still use `deskbuddy` for compatibility with earlier firmware. The public-facing device name is Desk-XIAO.
+
+MQTT currently uses an ordinary TCP connection, not TLS. Keep the broker and device on a trusted local network, use appropriate broker authentication, and do not expose the broker or dashboard directly to the internet.
+
+Actual entity behavior still needs physical device testing.
+
+## Troubleshooting
+
+| Problem | What to check |
 | --- | --- |
-| [Hardware](Docs/Hardware.md) | Components, wiring and display settings |
-| [Flashing and building](Docs/Flashing-and-Building.md) | Install the binary or compile with Arduino IDE |
-| [User guide](Docs/User-Guide.md) | First boot, dashboard, alarms, Wi-Fi recovery and troubleshooting |
-| [Home Assistant](Docs/Home-Assistant.md) | MQTT configuration and supported entities |
-| [Firmware development](Docs/Firmware-Development.md) | Source layout, architecture, privacy and limitations |
+| Cannot find the hotspot | Allow the board time to start or enter recovery. Check the power and display. |
+| Cannot join Wi-Fi | Confirm the SSID, password and 2.4 GHz support. |
+| `desk-xiao.local` does not open | Use the IP from your router. Some networks do not support mDNS. |
+| Two Desk-XIAO units have the same hostname | Use their separate IP addresses. The hostname is fixed. |
+| Clock or weather is unavailable | Check internet access and configured location. |
+| Blank or incorrectly colored TFT | Confirm wiring and select the correct TFT_eSPI panel configuration. |
+| Touch does not respond | Check D4, power, shared ground and active-HIGH momentary mode. |
+| No alarm sound | Check the alarm is enabled, the clock is valid and the passive buzzer is wired to D5. |
 
-## Building from source
+These are troubleshooting checks, not a guarantee that every module variant is compatible. Physical firmware testing is still pending.
 
-For developers who want to change the firmware, start with the [Arduino sketch](Firmware/Desk-XIAO/Desk-XIAO.ino). Keep the entire sketch folder together and follow the [build instructions](Docs/Flashing-and-Building.md).
+## Firmware development
+
+The Arduino sketch is kept in [Firmware/Desk-XIAO](Firmware/Desk-XIAO). It contains the main startup and control loop and separate C++ modules.
+
+| File or module | Responsibility |
+| --- | --- |
+| Desk-XIAO.ino | Startup and main control loop |
+| Config.h | Pin assignments, timings and build options |
+| State.h / State.cpp | Shared data and device state |
+| Settings | Persistent settings stored in NVS |
+| WiFiRecovery | Wi-Fi connection, recovery hotspot and network services |
+| Portal | Local web server and configuration API |
+| Dashboard | Embedded dashboard HTML |
+| Display | TFT screens and backlight |
+| Touch | Tap and hold gestures |
+| Alarm | Alarm scheduling and PWM buzzer |
+| Weather | Location and weather requests |
+| Certificates | Public CA roots used for weather HTTPS |
+| Mqtt | MQTT and Home Assistant discovery |
+| System | Health checks and experimental thermal management |
+| Utilities | Common helpers and device identity |
+
+The `App.h` header brings the module declarations together. Each module has its own header. Weather HTTP operations run in a background FreeRTOS task; the main loop polls the result rather than blocking on a network request.
+
+### Dashboard changes
+
+Edit [web/dashboard.html](web/dashboard.html). The firmware serves this page from flash. After editing, regenerate the embedded C++ source from the repository root:
+
+```sh
+python3 tools/embed_dashboard.py
+```
+
+Do not change the generated `Dashboard.cpp` by hand. The CI workflow verifies it is synchronized with the source HTML.
+
+## Privacy and network security
+
+- The default hostname is `desk-xiao.local`. The setup SSID contains the last four hexadecimal characters of the station MAC.
+- Wi-Fi, MQTT and weather credentials are configured on the device and stored in ESP32 NVS. No personal credentials ship in the source; NVS is not encrypted by this application.
+- The web dashboard uses HTTP. Write operations and sound tests are restricted to the setup hotspot.
+- Weather requests use HTTPS and validate remote certificates against embedded public CA roots in `Certificates.cpp`. These roots may require updates as providers change certificates.
+- MQTT uses ordinary TCP. Keep the broker and dashboard on a trusted network.
+- ArduinoOTA is disabled unless a password is configured.
+
+## Limitations
+
+- The firmware has passed automated compilation but has not been validated on actual hardware.
+- Experimental CPU thermal throttling and the optional BC558 backlight driver are not production-validated. Thermal thresholds are not hardware safety limits.
+- Alarms need a valid clock. There is no independent battery-backed RTC.
+- The fixed mDNS hostname may conflict when several Desk-XIAO devices are used.
+- The ST7735 panel variant and backlight arrangement must be verified on the physical build.
 
 ## Contributing
 
-Found a bug or have an improvement in mind? Open an [issue](https://github.com/Robonavigators/Desk-XIAO/issues) or submit a pull request. For hardware issues, include the board and display variant, steps to reproduce the problem and relevant serial output. Remove Wi-Fi passwords, API keys and other credentials before sharing logs.
+Found a bug or have an improvement in mind? Open an [issue](https://github.com/Robonavigators/Desk-XIAO/issues) or submit a pull request. Build using the [documented versions](#dependency-versions). Test the affected features on hardware where available, including reboot and Wi-Fi recovery when changing network or settings code.
 
-Physical testing reports are especially useful while the firmware is in development.
+When reporting a problem, include the exact firmware tag, hardware board and display variant, steps to reproduce and useful serial messages. Remove credentials, setup hotspot passwords and API keys from logs. The setup password may appear in serial output.
 
 ## Credits
 

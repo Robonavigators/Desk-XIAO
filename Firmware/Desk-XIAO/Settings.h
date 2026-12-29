@@ -5,5 +5,6 @@
 void loadSettings();
 void saveSettings();
 void saveLocation();
+bool saveAutomaticUpdates(bool enabled);
 
 #endif // DESK_XIAO_SETTINGS_H

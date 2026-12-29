@@ -128,10 +128,12 @@ Triple tap to hide the recovery screen without stopping recovery. Hold for one s
 
 1. Open Wi-Fi Setup and connect to the setup hotspot while Desk-XIAO has internet access.
 2. Open **Settings** on the dashboard.
-3. Check for updates. If a newer release is available, select **Update firmware**.
+3. Select **Update firmware** when an update is available, then confirm the installation.
 4. Keep the device powered until it finishes and restarts.
 
-The firmware checks GitHub periodically and verifies the downloaded update before installing it. Failed downloads leave the running firmware intact. Boot rollback depends on bootloader support.
+**Automatic Updates** is on by default. It checks GitHub periodically and shows an update notification on the dashboard. Turn it off in Settings to stop automatic checks and update pop-ups; you can still check for updates manually. The toggle saves immediately, without restarting the device. No update is installed without your approval.
+
+The firmware verifies the downloaded update before installing it. Failed downloads leave the running firmware intact. Boot rollback depends on bootloader support.
 
 New releases use version numbers such as **v1.00**, **v1.01** and **v1.02**. Documentation-only changes do not create a release.
 

@@ -50,6 +50,7 @@ struct Settings {
 
   bool hour24 = true;
   bool alarmsMaster = true;
+  bool automaticUpdates = true;
 
   uint8_t brightness = 180;
 

@@ -48,6 +48,8 @@ void loadSettings() {
   cfg.alarmsMaster =
     prefs.getBool("alarmmaster", true);
 
+  cfg.automaticUpdates = prefs.getBool("autoupdate", true);
+
   cfg.brightness =
     prefs.getUChar("bright", 180);
 
@@ -180,6 +182,15 @@ void saveSettings() {
   }
 
   prefs.end();
+}
+
+// Save only the update preference; no reboot or unrelated settings writes.
+bool saveAutomaticUpdates(bool enabled) {
+  if (!prefs.begin("deskbuddy", false)) return false;
+  bool saved = prefs.putBool("autoupdate", enabled) == 1;
+  prefs.end();
+  if (saved) cfg.automaticUpdates = enabled;
+  return saved;
 }
 
 void saveLocation() {

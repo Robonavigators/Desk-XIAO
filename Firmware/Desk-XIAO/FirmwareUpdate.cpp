@@ -25,7 +25,7 @@ struct Result { bool install; bool ok; Release release; char message[100]; };
 QueueHandle_t results = nullptr;
 Release available;
 bool taskRunning = false, installing = false, restartPending = false;
-bool requested = true, installingRequested = false;
+bool requested = false, automaticCheckDue = true, installingRequested = false;
 uint32_t lastCheck = 0, checkDelay = CHECK_INTERVAL, restartAt = 0;
 const char* state = "waiting";
 String message = "Waiting for internet time";
@@ -251,6 +251,11 @@ bool startTask(bool install) {
 
 bool firmwareUpdateBusy() { return taskRunning || installingRequested || restartPending; }
 bool firmwareInstallBusy() { return installing || installingRequested || restartPending; }
+void automaticUpdatesChanged() {
+  // Re-enabling causes an immediate check when the device is ready.
+  automaticCheckDue = cfg.automaticUpdates;
+}
+
 bool requestFirmwareCheck() {
   if (firmwareUpdateBusy() || !wifiOnline) return false;
   requested = true;
@@ -270,6 +275,7 @@ bool requestFirmwareInstall() {
 void firmwareUpdateStatus(JsonDocument& doc) {
   JsonObject ota = doc["firmware"].to<JsonObject>();
   ota["current"] = DESK_XIAO_BUILD_TAG;
+  ota["automaticUpdates"] = cfg.automaticUpdates;
   ota["latest"] = available.tag;
   ota["available"] = available.build > DESK_XIAO_BUILD_NUMBER && available.size > 0;
   ota["state"] = state;
@@ -328,8 +334,10 @@ void serviceFirmwareUpdate() {
     if (!startTask(true)) { state = "error"; message = "Not enough memory for OTA"; }
     return;
   }
-  if (requested || millis() - lastCheck >= checkDelay) {
+  if (requested || (cfg.automaticUpdates &&
+                    (automaticCheckDue || millis() - lastCheck >= checkDelay))) {
     requested = false;
+    automaticCheckDue = false;
     lastCheck = millis();
     if (!startTask(false)) {
       state = "error"; message = "Not enough memory to check updates"; checkDelay = RETRY_INTERVAL;

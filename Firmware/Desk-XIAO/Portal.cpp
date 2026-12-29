@@ -338,6 +338,20 @@ void configureRoutes() {
   web.on("/api/config", HTTP_GET, handleConfigAPI);
   web.on("/api/scan", HTTP_GET, handleWiFiScan);
   web.on("/save", HTTP_POST, handleSave);
+  web.on("/api/firmware/automatic", HTTP_POST, []() {
+    if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
+    if (firmwareInstallBusy()) { web.send(409, "text/plain", "Firmware update in progress"); return; }
+    String value = web.arg("enabled");
+    if (value != "0" && value != "1") { web.send(400, "text/plain", "Invalid update preference"); return; }
+    const bool enabled = value == "1";
+    if (enabled != cfg.automaticUpdates) {
+      if (!saveAutomaticUpdates(enabled)) { web.send(500, "text/plain", "Could not save update preference"); return; }
+      automaticUpdatesChanged();
+    }
+    web.sendHeader("Cache-Control", "no-store");
+    web.send(200, "application/json", enabled ?
+      "{\"automaticUpdates\":true}" : "{\"automaticUpdates\":false}");
+  });
   web.on("/api/firmware/check", HTTP_POST, []() {
     if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
     if (!requestFirmwareCheck()) { web.send(409, "text/plain", "Update check unavailable"); return; }

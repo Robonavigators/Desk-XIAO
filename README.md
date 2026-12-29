@@ -110,7 +110,9 @@ To change settings later, triple tap the touch sensor, select Wi-Fi Setup and do
 
 A double tap on the clock switches the time format. On the weather screen it refreshes the weather, on the forecast screen it selects the next day, on the alarms screen it toggles the selected alarm, and on robot eyes it changes the expression.
 
-The quick actions menu has Wi-Fi Setup, Refresh Weather, Alarms, Robot Eyes, Clock, Restart and Exit.
+The quick actions menu has Wi-Fi Setup, Refresh Weather, Alarms, Robot Eyes, Clock, Restart and Exit. Restart asks for confirmation.
+
+Your selected text color is used on every TFT screen. Deep sleep is not automatic; when the deep-sleep routine is used, the display shows **Going to Deep Sleep** and **Zzz** before switching off.
 
 ### Weather and alarms
 

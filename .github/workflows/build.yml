@@ -75,7 +75,13 @@ jobs:
           arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 \
             --build-path "$RUNNER_TEMP/desk-xiao-work" --output-dir "$RUNNER_TEMP/desk-xiao-build" Firmware/Desk-XIAO
 
-      - name: Prepare firmware binaries
+      - name: Generate and compile single-file sketch
+        run: |
+          python3 tools/generate_full_sketch.py "$RUNNER_TEMP/Desk-XIAO-Full/Desk-XIAO-Full.ino"
+          arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 \
+            --build-path "$RUNNER_TEMP/desk-xiao-full-work" "$RUNNER_TEMP/Desk-XIAO-Full"
+
+      - name: Prepare release files
         run: |
           mkdir -p dist
           cp "$RUNNER_TEMP/desk-xiao-build/Desk-XIAO.ino.merged.bin" dist/Desk-XIAO.bin
@@ -83,7 +89,9 @@ jobs:
           test -s dist/Desk-XIAO.bin
           test -s dist/Desk-XIAO-OTA.bin
           python3 tools/check_ota_partitions.py "$RUNNER_TEMP/desk-xiao-work/partitions.csv" dist/Desk-XIAO-OTA.bin
-          (cd dist && sha256sum Desk-XIAO.bin Desk-XIAO-OTA.bin > SHA256SUMS.txt)
+          cp "$RUNNER_TEMP/Desk-XIAO-Full/Desk-XIAO-Full.ino" dist/Desk-XIAO-Full.ino
+          test -s dist/Desk-XIAO-Full.ino
+          (cd dist && sha256sum Desk-XIAO.bin Desk-XIAO-OTA.bin Desk-XIAO-Full.ino > SHA256SUMS.txt)
 
       - name: Upload firmware binaries
         uses: actions/upload-artifact@v4
@@ -115,11 +123,11 @@ jobs:
         run: |
           tag="dev-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:12}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/*.bin dist/SHA256SUMS.txt --clobber
+            gh release upload "$tag" dist/*.bin dist/Desk-XIAO-Full.ino dist/SHA256SUMS.txt --clobber
             gh release edit "$tag" --prerelease=false --latest
           else
-            gh release create "$tag" dist/*.bin dist/SHA256SUMS.txt \
+            gh release create "$tag" dist/*.bin dist/Desk-XIAO-Full.ino dist/SHA256SUMS.txt \
               --target "$GITHUB_SHA" --latest \
               --title "Desk-XIAO development ${GITHUB_SHA:0:12}" \
-              --notes "Compiled for XIAO ESP32-S3. Development build; physical hardware testing is pending. Not a stable release. Desk-XIAO.bin is the full USB flash image. Desk-XIAO-OTA.bin is the application-only wireless update."
+              --notes "Compiled for XIAO ESP32-S3. Development build; physical hardware testing is pending. Not a stable release. Desk-XIAO.bin is the full USB flash image. Desk-XIAO-OTA.bin is the application-only wireless update. Desk-XIAO-Full.ino is the complete single-file Arduino sketch."
           fi

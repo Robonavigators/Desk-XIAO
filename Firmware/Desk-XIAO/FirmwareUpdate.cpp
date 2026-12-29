@@ -39,15 +39,19 @@ bool trustedUrl(const String& url) {
          url.startsWith("https://github-releases.githubusercontent.com/");
 }
 
+// Versions are v1.00, v1.01, ... v1.99, v2.00.
 bool parseTag(const char* tag, unsigned long& build) {
-  if (!tag || strncmp(tag, "dev-", 4) != 0) return false;
-  const char* p = tag + 4;
-  if (*p < '1' || *p > '9') return false;
-  char* end = nullptr;
-  build = strtoul(p, &end, 10);
-  if (!end || *end != '-' || strlen(end + 1) != 12 || build == 0) return false;
-  for (const char* c = end + 1; *c; ++c)
-    if (!isxdigit((unsigned char)*c)) return false;
+  if (!tag || tag[0] != 'v' || tag[1] < '1' || tag[1] > '9') return false;
+  const char* p = tag + 1;
+  unsigned long major = 0;
+  unsigned int digits = 0;
+  while (*p >= '0' && *p <= '9') {
+    if (++digits > 6) return false;
+    major = major * 10 + (*p++ - '0');
+  }
+  if (*p++ != '.' || strlen(p) != 2 ||
+      p[0] < '0' || p[0] > '9' || p[1] < '0' || p[1] > '9') return false;
+  build = major * 100 + (p[0] - '0') * 10 + (p[1] - '0');
   return true;
 }
 

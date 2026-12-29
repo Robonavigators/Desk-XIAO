@@ -2,8 +2,26 @@ name: Firmware build
 
 on:
   push:
+    branches: [main]
+    paths:
+      - 'Firmware/Desk-XIAO/**'
+      - 'web/dashboard.html'
+      - 'config/TFT_eSPI_User_Setup.h'
+      - 'tools/**'
+      - '.github/workflows/build.yml'
   pull_request:
+    paths:
+      - 'Firmware/Desk-XIAO/**'
+      - 'web/dashboard.html'
+      - 'config/TFT_eSPI_User_Setup.h'
+      - 'tools/**'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
+
+# Only one run per branch can assign a release version at a time.
+concurrency:
+  group: desk-xiao-firmware-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -12,8 +30,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: arduino/setup-arduino-cli@v2
 
       - name: Configure Arduino CLI
@@ -66,9 +89,17 @@ jobs:
           python3 tools/embed_dashboard.py
           git diff --exit-code -- Firmware/Desk-XIAO/Dashboard.cpp
 
-      - name: Set firmware build identity
+      - name: Assign release version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          printf '#ifndef DESK_XIAO_BUILD_INFO_H\n#define DESK_XIAO_BUILD_INFO_H\n#define DESK_XIAO_BUILD_NUMBER %sUL\n#define DESK_XIAO_BUILD_TAG "dev-%s-%s"\n#endif\n' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "${GITHUB_SHA:0:12}" > Firmware/Desk-XIAO/BuildInfo.h
+          if [[ "$GITHUB_REF" != "refs/heads/main" || "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 tools/prepare_release.py
 
       - name: Compile for XIAO ESP32-S3
         run: |
@@ -102,7 +133,7 @@ jobs:
 
   release:
     needs: build
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -116,18 +147,13 @@ jobs:
       - name: Verify firmware checksums
         run: cd dist && sha256sum -c SHA256SUMS.txt
 
-      - name: Publish latest development release
+      - name: Publish firmware release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
         run: |
-          tag="dev-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:12}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/*.bin dist/Desk-XIAO-Full.ino dist/SHA256SUMS.txt --clobber
-            gh release edit "$tag" --prerelease=false --latest
-          else
-            gh release create "$tag" dist/*.bin dist/Desk-XIAO-Full.ino dist/SHA256SUMS.txt \
-              --target "$GITHUB_SHA" --latest \
-              --title "Desk-XIAO development ${GITHUB_SHA:0:12}" \
-              --notes "Compiled for XIAO ESP32-S3. Development build; physical hardware testing is pending. Not a stable release. Desk-XIAO.bin is the full USB flash image. Desk-XIAO-OTA.bin is the application-only wireless update. Desk-XIAO-Full.ino is the complete single-file Arduino sketch."
-          fi
+          gh release create "$RELEASE_TAG" dist/Desk-XIAO.bin dist/Desk-XIAO-OTA.bin dist/Desk-XIAO-Full.ino dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --latest \
+            --title "Desk-XIAO $RELEASE_TAG" \
+            --notes-file dist/RELEASE_NOTES.md

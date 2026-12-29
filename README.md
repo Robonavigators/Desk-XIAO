@@ -7,7 +7,7 @@
 ![Status](https://img.shields.io/badge/Status-In%20development-orange)
 [![MIT License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-**Your desk buddy.**
+**Your tiny little desk buddy.**
 
 Desk-XIAO is a small desktop companion built around the Seeed Studio XIAO ESP32-S3. It combines a clock, weather display, room temperature and humidity monitor, alarms and animated robot eyes in one little device.
 

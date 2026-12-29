@@ -49,32 +49,56 @@ void initializeBacklight() {
 // ======================================================
 
 
+// Choose a contrasting background without changing the selected text color.
+static uint16_t displayBackground565() {
+  const uint16_t color = accent565();
+  static uint16_t cachedColor = 0;
+  static uint16_t cachedBackground = TFT_WHITE;
+  if (cachedColor != color) {
+    const auto linear = [](float value) {
+      return value <= 0.04045f ? value / 12.92f
+                             : powf((value + 0.055f) / 1.055f, 2.4f);
+    };
+    const float r = linear(((color >> 11) & 31) / 31.0f);
+    const float g = linear(((color >> 5) & 63) / 63.0f);
+    const float b = linear((color & 31) / 31.0f);
+    const float luminance = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+    cachedBackground = luminance < 0.179f ? TFT_WHITE : TFT_BLACK;
+    cachedColor = color;
+  }
+  return cachedBackground;
+}
+
+static void setAccentText() {
+  canvas.setTextColor(accent565(), displayBackground565());
+}
+
 // Keep the splash visible while Wi-Fi starts, without blocking recovery.
 static bool startupScreenActive = true;
 static uint32_t startupScreenStartedAt = 0;
 
 static void drawStartupScreen() {
-  canvas.fillScreen(TFT_BLACK);
+  canvas.fillScreen(displayBackground565());
   canvas.setTextFont(1);
   canvas.setTextSize(2);
-  canvas.setTextColor(accent565(), TFT_BLACK);
+  setAccentText();
   canvas.drawCentreString("Desk-XIAO", DISPLAY_W / 2, 43, 1);
   canvas.setTextSize(1);
-  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  setAccentText();
   canvas.drawCentreString("Starting...", DISPLAY_W / 2, 75, 1);
   canvas.pushSprite(0, 0);
 }
 
 void showDeepSleepScreen() {
   if (!displayReady) return;
-  canvas.fillScreen(TFT_BLACK);
+  canvas.fillScreen(displayBackground565());
   canvas.setTextFont(1);
   canvas.setTextSize(2);
-  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  setAccentText();
   canvas.drawCentreString("Going to", DISPLAY_W / 2, 27, 1);
   canvas.drawCentreString("Deep Sleep", DISPLAY_W / 2, 49, 1);
   canvas.setTextSize(3);
-  canvas.setTextColor(accent565(), TFT_BLACK);
+  setAccentText();
   canvas.drawCentreString("Zzz", DISPLAY_W / 2, 80, 1);
   canvas.setTextSize(1);
   canvas.pushSprite(0, 0);
@@ -100,17 +124,17 @@ void printFit(const String& raw, int x, int y, int maxWidth, uint8_t font = 1) {
 
 void drawFooter(const String& left, const String& right = "") {
   const int y = DISPLAY_H - 12;
-  canvas.drawFastHLine(3, y - 3, DISPLAY_W - 6, TFT_DARKGREY);
-  canvas.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+  canvas.drawFastHLine(3, y - 3, DISPLAY_W - 6, accent565());
+  setAccentText();
   printFit(left, 5, y, right.isEmpty() ? DISPLAY_W - 10 : DISPLAY_W - 57);
   if (!right.isEmpty()) printFit(right, DISPLAY_W - 51, y, 48);
 }
 
 void drawHeader(const char* title) {
-  canvas.fillScreen(TFT_BLACK);
+  canvas.fillScreen(displayBackground565());
   uint16_t accent = accent565();
-  canvas.fillRect(0, 0, DISPLAY_W, 21, accent);
-  canvas.setTextColor(TFT_WHITE, accent);
+  canvas.drawFastHLine(0, 20, DISPLAY_W, accent);
+  setAccentText();
   printFit(title, 5, 6, DISPLAY_W - 10);
 }
 
@@ -118,7 +142,7 @@ void drawClock() {
   drawHeader("DESK-XIAO");
   struct tm now;
   const bool valid = cfg.timezoneReady && getLocalTime(&now, 2);
-  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  setAccentText();
   canvas.setTextFont(1);
   canvas.setTextSize(2);
   canvas.setCursor(6, 32);
@@ -129,7 +153,7 @@ void drawClock() {
   printFit(String(date), 7, 60, DISPLAY_W - 14);
   String temp = isfinite(roomTemp) ? String(roomTemp,1) + " C" : "--";
   String rh = isfinite(roomHumidity) ? String(roomHumidity,0) + "%" : "--";
-  canvas.setTextColor(TFT_CYAN, TFT_BLACK);
+  setAccentText();
   printFit("Room: " + temp, 7, 79, 90);
   printFit("RH: " + rh, 99, 79, 58);
   drawFooter(wifiOnline ? "Wi-Fi connected" : "Wi-Fi offline");
@@ -169,7 +193,7 @@ String weatherName(int code, bool owm) {
 
 void drawWeather() {
   drawHeader("WEATHER");
-  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  setAccentText();
   printFit(cfg.city.isEmpty() ? String("Set location in setup") : cfg.city, 6, 28, DISPLAY_W - 12);
   canvas.setTextFont(1);
   canvas.setTextSize(2);
@@ -189,7 +213,7 @@ void drawWeather() {
 
 void drawForecast() {
   drawHeader("3-DAY FORECAST");
-  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  setAccentText();
   if (!weather.forecastReady) {
     printFit("Waiting for forecast...", 6, 53, DISPLAY_W - 12);
     drawFooter("Requires internet");
@@ -198,8 +222,8 @@ void drawForecast() {
   for (int i=0; i<3; ++i) {
     int y = 27 + i*27;
     bool current = (i == forecastCursor);
-    if (current) canvas.fillRoundRect(3, y-2, DISPLAY_W-6, 25, 4, tft.color565(27,49,78));
-    canvas.setTextColor(current ? TFT_CYAN : TFT_WHITE, current ? tft.color565(27,49,78) : TFT_BLACK);
+    if (current) canvas.drawRoundRect(3, y-2, DISPLAY_W-6, 25, 4, accent565());
+    setAccentText();
     printFit(String(current ? "> " : "  ") + weather.days[i].date, 6, y+2, 86);
     printFit("H" + String(weather.days[i].high,0) + " L" + String(weather.days[i].low,0), 91, y+2, DISPLAY_W - 97);
   }
@@ -208,7 +232,7 @@ void drawForecast() {
 
 void drawAlarmList() {
   drawHeader("ALARMS");
-  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  setAccentText();
   if (!alarmCount) {
     printFit("No alarms created", 7, 47, DISPLAY_W - 14);
     printFit("Use setup portal", 7, 64, DISPLAY_W - 14);
@@ -222,9 +246,8 @@ void drawAlarmList() {
   for (int slot = 0; slot < PER_PAGE && first+slot < alarmCount; ++slot) {
     int i = first + slot, y = 25 + slot*16;
     bool selected = (i == alarmCursor);
-    uint16_t bg = selected ? tft.color565(24, 52, 83) : TFT_BLACK;
-    if (selected) canvas.fillRoundRect(3,y-1,DISPLAY_W-6,15,3,bg);
-    canvas.setTextColor(selected ? TFT_CYAN : TFT_WHITE, bg);
+    if (selected) canvas.drawRoundRect(3,y-1,DISPLAY_W-6,15,3,accent565());
+    setAccentText();
     printFit(String(selected ? ">" : " ") + String(i+1) + "  " + timeLabel(alarms[i].hour,alarms[i].minute), 5, y+2, DISPLAY_W-56);
     printFit(alarms[i].enabled && cfg.alarmsMaster ? "ON" : "OFF", DISPLAY_W-37, y+2, 34);
   }
@@ -232,7 +255,7 @@ void drawAlarmList() {
 }
 
 void drawRobotEyes() {
-  canvas.fillScreen(TFT_BLACK);
+  canvas.fillScreen(displayBackground565());
   const int cx = DISPLAY_W/2, cy = 52;
   const int movement = (int)(sinf(millis()*0.0024f) * 7.0f);
   const bool blink = millis()%5200 < 150;
@@ -245,10 +268,10 @@ void drawRobotEyes() {
   } else {
     canvas.fillRoundRect(left,cy-eyeH/2,eyeW,eyeH,12,color);
     canvas.fillRoundRect(right,cy-eyeH/2,eyeW,eyeH,12,color);
-    canvas.fillCircle(left+eyeW/2+movement,cy,10,TFT_BLACK);
-    canvas.fillCircle(right+eyeW/2+movement,cy,10,TFT_BLACK);
+    canvas.fillCircle(left+eyeW/2+movement,cy,10,displayBackground565());
+    canvas.fillCircle(right+eyeW/2+movement,cy,10,displayBackground565());
   }
-  canvas.setTextColor(TFT_WHITE,TFT_BLACK);
+  setAccentText();
   const char* message = robotExpression == 0 ? "HELLO!" : robotExpression == 1 ? "HAPPY!" : robotExpression == 2 ? "SLEEPY" : "CURIOUS";
   printFit(message, 55, 91, 90);
   drawFooter("Tap: next screen");
@@ -266,9 +289,8 @@ void drawQuickMenu() {
     if (i >= QUICK_ACTION_COUNT) break;
     int y=25+slot*16;
     bool selected=(i==quickCursor);
-    uint16_t bg=selected ? accent565() : tft.color565(18,34,56);
-    canvas.fillRoundRect(3,y-1,DISPLAY_W-6,15,3,bg);
-    canvas.setTextColor(TFT_WHITE,bg);
+    if (selected) canvas.drawRoundRect(3,y-1,DISPLAY_W-6,15,3,accent565());
+    setAccentText();
     printFit(QUICK_ACTIONS[i],8,y+2,DISPLAY_W-15);
   }
   drawFooter(restartConfirmation ? "Double tap: restart" : "Double tap: select");
@@ -277,13 +299,13 @@ void drawQuickMenu() {
 void drawRingingAlarm() {
   drawHeader("ALARM RINGING");
   if(activeAlarm<0 || activeAlarm>=alarmCount) return;
-  canvas.setTextColor(TFT_YELLOW,TFT_BLACK);
+  setAccentText();
   canvas.setTextFont(1);
   canvas.setTextSize(2);
   canvas.setCursor(7,37);
   canvas.print(timeLabel(alarms[activeAlarm].hour,alarms[activeAlarm].minute));
   canvas.setTextSize(1);
-  canvas.setTextColor(TFT_WHITE,TFT_BLACK);
+  setAccentText();
   printFit("Tap: Stop",8,79,DISPLAY_W-16);
   printFit("2 taps: Snooze",8,96,DISPLAY_W-16);
   drawFooter("Hold disabled");
@@ -305,13 +327,13 @@ void renderDisplay() {
   if (recoveryAPActive && !recoveryDisplayDismissed && activeAlarm < 0 &&
       (setupRequired || WiFi.status() != WL_CONNECTED)) {
     drawHeader(setupRequired ? "WI-FI SETUP" : "WI-FI RECOVERY");
-    canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+    setAccentText();
     canvas.setTextSize(1);
     printFit("Connect to hotspot:", 6, 27, DISPLAY_W-12);
     printFit(apSSID, 6, 43, DISPLAY_W-12);
-    canvas.setTextColor(TFT_CYAN,TFT_BLACK);
+    setAccentText();
     printFit(String("Key: ") + apPassword, 6, 61, DISPLAY_W-12);
-    canvas.setTextColor(TFT_WHITE,TFT_BLACK);
+    setAccentText();
     printFit("Open 192.168.4.1", 6, 80, DISPLAY_W-12);
     drawFooter("3 taps hide / hold show");
     canvas.pushSprite(0, 0);
@@ -342,7 +364,7 @@ void renderDisplay() {
 void initializeDisplay() {
   tft.init();
   tft.setRotation(DISPLAY_ROTATION);
-  tft.fillScreen(TFT_BLACK);
+  tft.fillScreen(displayBackground565());
 
   canvas.setColorDepth(16);
 
@@ -365,6 +387,7 @@ void initializeDisplay() {
   if (!displayReady) {
     Serial.println("TFT sprite allocation failed");
 
+    tft.setTextColor(accent565(), displayBackground565());
     tft.setCursor(4, 20);
     tft.print("Display RAM error");
   } else {

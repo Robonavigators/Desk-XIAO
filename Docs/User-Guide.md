@@ -14,6 +14,8 @@ Join this hotspot using the random password shown on the display and open [http:
 
 On the regular network, open [http://desk-xiao.local](http://desk-xiao.local) or use the IP address assigned by your router. The dashboard shows live status information. Configuration changes and physical buzzer tests are restricted to the setup hotspot.
 
+The selected display color applies to all TFT text, including startup, alarms, status and recovery screens. Dark colors use a light background for readability; other colors use a dark background.
+
 To change Wi-Fi or other settings, triple tap the touch sensor to open quick actions, select Wi-Fi Setup with single taps and confirm with a double tap. The device restarts into a setup session.
 
 ## Screens and touch controls

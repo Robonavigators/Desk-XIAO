@@ -41,6 +41,7 @@ constexpr uint32_t MULTITAP_WINDOW = 390;
 constexpr uint8_t SCREEN_COUNT = 5;
 constexpr uint8_t QUICK_ACTION_COUNT = 7;
 constexpr uint8_t TONE_COUNT = 8;
+constexpr uint8_t EMOTION_COUNT = 100;
 constexpr uint32_t WEATHER_RETRY_MS = 60000UL;
 constexpr float THERMAL_WARM_C = 65.0f;
 constexpr float THERMAL_HOT_C = 75.0f;

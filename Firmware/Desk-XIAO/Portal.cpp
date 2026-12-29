@@ -11,6 +11,16 @@ bool setupClientAuthorized() {
   return web.client().localIP() == WiFi.softAPIP();
 }
 
+// Expression control is the only LAN write operation. Require the local
+// Wi-Fi interface and same subnet; setup clients can use the hotspot.
+bool emotionClientAuthorized() {
+  if (setupClientAuthorized()) return true;
+  if (!wifiOnline || web.client().localIP() != WiFi.localIP()) return false;
+  const uint32_t mask = uint32_t(WiFi.subnetMask());
+  return mask != 0 &&
+    (uint32_t(web.client().remoteIP()) & mask) == (uint32_t(WiFi.localIP()) & mask);
+}
+
 bool setupWriteAuthorized() {
   return setupClientAuthorized() &&
     web.header("X-Desk-XIAO-Request") == "1";
@@ -352,6 +362,44 @@ void configureRoutes() {
     web.send(200, "application/json", enabled ?
       "{\"automaticUpdates\":true}" : "{\"automaticUpdates\":false}");
   });
+  web.on("/api/emotion", HTTP_POST, []() {
+    if (!emotionClientAuthorized() || web.header("X-Desk-XIAO-Request") != "1") {
+      web.send(403, "text/plain", "Local dashboard only"); return;
+    }
+    if (firmwareInstallBusy() || activeAlarm >= 0 || !displayReady) {
+      web.send(409, "text/plain", "Wait for the alarm or firmware update to finish"); return;
+    }
+    const String value = web.arg("id");
+    if (value.isEmpty() || value.length() > 2) {
+      web.send(400, "text/plain", "Invalid emotion"); return;
+    }
+    for (unsigned i = 0; i < value.length(); ++i) {
+      if (value[i] < '0' || value[i] > '9') {
+        web.send(400, "text/plain", "Invalid emotion"); return;
+      }
+    }
+    const int id = value.toInt();
+    if (id < 0 || id >= EMOTION_COUNT) {
+      web.send(400, "text/plain", "Invalid emotion"); return;
+    }
+    if (recoveryAPActive && !recoveryDisplayDismissed &&
+        (setupRequired || WiFi.status() != WL_CONNECTED)) {
+      if (!setupClientAuthorized()) {
+        web.send(409, "text/plain", "Join the setup hotspot to dismiss recovery"); return;
+      }
+      // A deliberate selection from the setup page dismisses only the screen,
+      // never the recovery access point or reconnection service.
+      recoveryDisplayDismissed = true;
+    }
+    selectEmotion(uint8_t(id));
+    JsonDocument doc;
+    doc["emotionId"] = robotExpression;
+    doc["emotionName"] = emotionName(robotExpression);
+    String response;
+    serializeJson(doc, response);
+    web.sendHeader("Cache-Control", "no-store");
+    web.send(200, "application/json", response);
+  });
   web.on("/api/firmware/check", HTTP_POST, []() {
     if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
     if (!requestFirmwareCheck()) { web.send(409, "text/plain", "Update check unavailable"); return; }
@@ -414,6 +462,15 @@ void configureRoutes() {
 
     firmwareUpdateStatus(doc);
     doc["device"] = deviceId;
+    doc["emotionId"] = robotExpression;
+    doc["emotionName"] = emotionName(robotExpression);
+    doc["emotionCount"] = EMOTION_COUNT;
+    doc["emotionControl"] = emotionClientAuthorized() && displayReady;
+    doc["emotionVisible"] = displayReady && screenIndex == SCREEN_EYES &&
+      !quickMenuOpen && activeAlarm < 0 &&
+      !(recoveryAPActive && !recoveryDisplayDismissed &&
+        (setupRequired || WiFi.status() != WL_CONNECTED));
+    doc["accent"] = cfg.accent;
     doc["wifi"] = wifiOnline;
     doc["mqtt"] = mqtt.connected();
     doc["quickActionsOpen"] = quickMenuOpen;

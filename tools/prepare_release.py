@@ -9,6 +9,7 @@ from pathlib import Path
 FIRMWARE_INPUTS = (
     "Firmware/Desk-XIAO",
     "web/dashboard.html",
+    "web/emotions.json",
     "config/TFT_eSPI_User_Setup.h",
 )
 VERSION = re.compile(r"v([1-9][0-9]{0,5})\.([0-9]{2})")

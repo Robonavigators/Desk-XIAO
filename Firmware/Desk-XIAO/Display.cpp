@@ -255,26 +255,12 @@ void drawAlarmList() {
 }
 
 void drawRobotEyes() {
-  canvas.fillScreen(displayBackground565());
-  const int cx = DISPLAY_W/2, cy = 52;
-  const int movement = (int)(sinf(millis()*0.0024f) * 7.0f);
-  const bool blink = millis()%5200 < 150;
-  uint16_t color = accent565();
-  const int eyeW=46, eyeH=49, gap=22;
-  const int left=cx-gap/2-eyeW, right=cx+gap/2;
-  if (blink) {
-    canvas.fillRoundRect(left,cy,eyeW,5,2,color);
-    canvas.fillRoundRect(right,cy,eyeW,5,2,color);
-  } else {
-    canvas.fillRoundRect(left,cy-eyeH/2,eyeW,eyeH,12,color);
-    canvas.fillRoundRect(right,cy-eyeH/2,eyeW,eyeH,12,color);
-    canvas.fillCircle(left+eyeW/2+movement,cy,10,displayBackground565());
-    canvas.fillCircle(right+eyeW/2+movement,cy,10,displayBackground565());
-  }
+  const uint16_t bg = displayBackground565();
+  canvas.fillScreen(bg);
+  drawEmotionFace(robotExpression, accent565(), bg);
   setAccentText();
-  const char* message = robotExpression == 0 ? "HELLO!" : robotExpression == 1 ? "HAPPY!" : robotExpression == 2 ? "SLEEPY" : "CURIOUS";
-  printFit(message, 55, 91, 90);
-  drawFooter("Tap: next screen");
+  canvas.drawCentreString(emotionName(robotExpression), DISPLAY_W / 2, 105, 1);
+  drawFooter("2 taps: next emotion");
 }
 
 // ======================================================

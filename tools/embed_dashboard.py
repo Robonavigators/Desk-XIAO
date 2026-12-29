@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Embed the dashboard in the Arduino firmware."""
 from pathlib import Path
+import json
 
 root = Path(__file__).resolve().parents[1]
 html = (root / "web/dashboard.html").read_text(encoding="utf-8")
+catalogue = json.loads((root / "web/emotions.json").read_text(encoding="utf-8"))
+marker = "/*__EMOTION_CATALOG__*/[]"
+if html.count(marker) != 1 or len(catalogue) != 100:
+    raise SystemExit("Missing emotion catalogue marker or wrong count")
+html = html.replace(marker, json.dumps(catalogue, separators=(",", ":")))
 if ')HTML"' in html:
     raise SystemExit("HTML contains the raw string delimiter")
 out = root / "Firmware/Desk-XIAO/Dashboard.cpp"

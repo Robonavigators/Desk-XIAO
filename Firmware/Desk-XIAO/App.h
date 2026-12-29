@@ -5,6 +5,7 @@
 #include "Settings.h"
 #include "Alarm.h"
 #include "Display.h"
+#include "Emotions.h"
 #include "Weather.h"
 #include "Mqtt.h"
 #include "WiFiRecovery.h"

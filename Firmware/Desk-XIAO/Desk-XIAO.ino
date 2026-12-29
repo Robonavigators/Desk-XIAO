@@ -93,6 +93,7 @@ void loop() {
   }
   pollWeatherResult();  // Non-blocking, even during Wi-Fi recovery.
   serviceFirmwareUpdate();
+  serviceEmotion();
   if (connected) {
     if (otaStarted && !firmwareUpdateBusy()) ArduinoOTA.handle();
     maintainMQTT();
@@ -132,10 +133,12 @@ void loop() {
     publishStates();
   }
 
-  uint32_t interval =
-    activeAlarm < 0 && screenIndex == SCREEN_EYES
-      ? 100UL
-      : 1000UL;
+  // Animate at up to 20 FPS only while the face is visible.
+  const bool faceVisible = activeAlarm < 0 && !quickMenuOpen &&
+    screenIndex == SCREEN_EYES &&
+    !(recoveryAPActive && !recoveryDisplayDismissed &&
+      (setupRequired || WiFi.status() != WL_CONNECTED));
+  uint32_t interval = faceVisible ? (thermalLevel ? 100UL : 50UL) : 1000UL;
 
   if (
     lastDraw == 0 ||

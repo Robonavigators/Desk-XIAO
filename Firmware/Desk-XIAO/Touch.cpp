@@ -154,7 +154,7 @@ void doubleTap() {
       break;
 
     case SCREEN_EYES:
-      robotExpression = (robotExpression + 1) % 4;
+      selectEmotion((robotExpression + 1) % EMOTION_COUNT);
       break;
 
   }

@@ -10,7 +10,7 @@
 
 Desk-XIAO is a small desk companion built with the Seeed Studio XIAO ESP32-S3. It started as Smart_Xiao_Hub and now brings a clock, weather, alarms and animated robot eyes together in one device.
 
-The settings dashboard runs on the XIAO itself. No phone app is needed.
+The glass-style dashboard runs on the XIAO itself. No phone app or external web assets are needed.
 
 > The firmware compiles successfully, but the physical device has not been tested yet.
 
@@ -20,7 +20,7 @@ The settings dashboard runs on the XIAO itself. No phone app is needed.
 - Current weather and a three-day forecast
 - Room temperature and humidity
 - Up to 10 alarms with eight buzzer sounds
-- Animated robot eyes and touch controls
+- 100 animated facial expressions, with touch and dashboard controls
 - Custom display text color
 - Wi-Fi recovery and a local web dashboard
 - Wireless firmware updates from GitHub
@@ -108,11 +108,19 @@ To change settings later, triple tap the touch sensor, select Wi-Fi Setup and do
 | Single tap during an alarm | Stop it |
 | Double tap during an alarm | Snooze for five minutes |
 
-A double tap on the clock switches the time format. On the weather screen it refreshes the weather, on the forecast screen it selects the next day, on the alarms screen it toggles the selected alarm, and on robot eyes it changes the expression.
+A double tap on the clock switches the time format. On the weather screen it refreshes the weather, on the forecast screen it selects the next day, on the alarms screen it toggles the selected alarm, and on robot eyes it moves to the next of 100 expressions.
 
 The quick actions menu has Wi-Fi Setup, Refresh Weather, Alarms, Robot Eyes, Clock, Restart and Exit. Restart asks for confirmation.
 
 Your selected text color is used on every TFT screen. Deep sleep is not automatic; when the deep-sleep routine is used, the display shows **Going to Deep Sleep** and **Zzz** before switching off.
+
+### Emotions
+
+Open **Emotions** in the dashboard to browse, search or filter 100 expressions. The tiles preview the actual face artwork; tap any tile to switch the TFT to that expression immediately. The selected face uses your saved TFT color and is remembered after a short delay.
+
+Expression selection works on your regular local Wi-Fi and on the setup hotspot. The library can be browsed even when the device is offline. An active alarm or firmware installation takes priority; selecting from the setup hotspot can dismiss the recovery screen without closing the hotspot. Other settings remain setup-hotspot only.
+
+The expressions use compact vector instructions shared by the TFT and browser, with blinking, breathing, bouncing and other motion depending on the face. The TFT targets up to 20 frames per second when the emotion screen is visible and slows down under thermal throttling.
 
 ### Weather and alarms
 
@@ -171,9 +179,10 @@ With the same dependencies installed, Arduino CLI users can run:
 arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 Firmware/Desk-XIAO
 ~~~
 
-The maintained source is in [Firmware/Desk-XIAO](Firmware/Desk-XIAO). The single-file sketch is generated automatically for releases. Edit [web/dashboard.html](web/dashboard.html) to change the web interface, then run:
+The maintained source is in [Firmware/Desk-XIAO](Firmware/Desk-XIAO). The single-file sketch is generated automatically for releases. Edit [web/dashboard.html](web/dashboard.html) to change the interface, or [tools/generate_emotions.py](tools/generate_emotions.py) to change the emotion artwork. Then run:
 
 ~~~sh
+python3 tools/generate_emotions.py
 python3 tools/embed_dashboard.py
 ~~~
 
@@ -190,7 +199,7 @@ GitHub Actions builds both sketch formats before publishing a release. A release
 | Wrong time or no weather | Check internet access and the configured location. |
 | Alarm does not ring | Check the clock, alarm settings and buzzer on D5. |
 
-The dashboard uses local HTTP, not HTTPS. Wi-Fi and other credentials are stored on the XIAO without application-level NVS encryption. Weather and GitHub update downloads use HTTPS with certificate validation. Don't expose the dashboard directly to the internet.
+The dashboard uses local HTTP, not HTTPS. Expression control is available to clients on the same local network; only the setup hotspot can change configuration or install updates. Wi-Fi and other credentials are stored on the XIAO without application-level NVS encryption. Weather and GitHub update downloads use HTTPS with certificate validation. Don't expose the dashboard directly to the internet.
 
 Physical testing, including OTA, wiring, display behavior and optional thermal/backlight features, is still pending.
 

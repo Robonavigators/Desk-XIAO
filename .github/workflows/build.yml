@@ -6,6 +6,7 @@ on:
     paths:
       - 'Firmware/Desk-XIAO/**'
       - 'web/dashboard.html'
+      - 'web/emotions.json'
       - 'config/TFT_eSPI_User_Setup.h'
       - 'tools/**'
       - '.github/workflows/build.yml'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'Firmware/Desk-XIAO/**'
       - 'web/dashboard.html'
+      - 'web/emotions.json'
       - 'config/TFT_eSPI_User_Setup.h'
       - 'tools/**'
       - '.github/workflows/build.yml'
@@ -84,10 +86,11 @@ jobs:
       - name: Configure TFT display
         run: cp config/TFT_eSPI_User_Setup.h "$RUNNER_TEMP/arduino-user/libraries/TFT_eSPI/User_Setup.h"
 
-      - name: Check embedded dashboard
+      - name: Check emotion catalogue and embedded dashboard
         run: |
+          python3 tools/generate_emotions.py
           python3 tools/embed_dashboard.py
-          git diff --exit-code -- Firmware/Desk-XIAO/Dashboard.cpp
+          git diff --exit-code -- Firmware/Desk-XIAO/EmotionsData.h Firmware/Desk-XIAO/Dashboard.cpp web/emotions.json
 
       - name: Assign release version
         id: version

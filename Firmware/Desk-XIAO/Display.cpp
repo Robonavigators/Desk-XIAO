@@ -49,6 +49,37 @@ void initializeBacklight() {
 // ======================================================
 
 
+// Keep the splash visible while Wi-Fi starts, without blocking recovery.
+static bool startupScreenActive = true;
+static uint32_t startupScreenStartedAt = 0;
+
+static void drawStartupScreen() {
+  canvas.fillScreen(TFT_BLACK);
+  canvas.setTextFont(1);
+  canvas.setTextSize(2);
+  canvas.setTextColor(accent565(), TFT_BLACK);
+  canvas.drawCentreString("Desk-XIAO", DISPLAY_W / 2, 43, 1);
+  canvas.setTextSize(1);
+  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  canvas.drawCentreString("Starting...", DISPLAY_W / 2, 75, 1);
+  canvas.pushSprite(0, 0);
+}
+
+void showDeepSleepScreen() {
+  if (!displayReady) return;
+  canvas.fillScreen(TFT_BLACK);
+  canvas.setTextFont(1);
+  canvas.setTextSize(2);
+  canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+  canvas.drawCentreString("Going to", DISPLAY_W / 2, 27, 1);
+  canvas.drawCentreString("Deep Sleep", DISPLAY_W / 2, 49, 1);
+  canvas.setTextSize(3);
+  canvas.setTextColor(accent565(), TFT_BLACK);
+  canvas.drawCentreString("Zzz", DISPLAY_W / 2, 80, 1);
+  canvas.setTextSize(1);
+  canvas.pushSprite(0, 0);
+}
+
 // All captions are clipped with ellipses before reaching the TFT edge.
 void printFit(const String& raw, int x, int y, int maxWidth, uint8_t font = 1) {
   canvas.setTextFont(font);
@@ -260,6 +291,14 @@ void drawRingingAlarm() {
 
 void renderDisplay() {
   if (!displayReady) return;
+  if (startupScreenActive) {
+    if (activeAlarm < 0 &&
+        (millis() - startupScreenStartedAt < 1200UL ||
+         (!portalActive && WiFi.status() != WL_CONNECTED))) {
+      return; // Splash is already drawn; keep the main loop running.
+    }
+    startupScreenActive = false;
+  }
   canvas.setTextFont(1);
   canvas.setTextSize(1);
   canvas.setTextWrap(false);
@@ -328,5 +367,9 @@ void initializeDisplay() {
 
     tft.setCursor(4, 20);
     tft.print("Display RAM error");
+  } else {
+    startupScreenActive = true;
+    startupScreenStartedAt = millis();
+    drawStartupScreen();
   }
 }

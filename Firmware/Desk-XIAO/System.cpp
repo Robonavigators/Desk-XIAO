@@ -64,6 +64,15 @@ void deepSleep() {
   delay(150);
 
   silenceBuzzer();
+  if (displayReady) {
+    showDeepSleepScreen();
+    delay(1500); // Give the sleep message time to be read before blanking.
+    // If the touch sensor was pressed during the message, avoid waking immediately.
+    if (digitalRead(TOUCH_PIN) == HIGH) {
+      renderDisplay();
+      return;
+    }
+  }
 
 #if USE_BC558_PWM
   applyBrightness(0);

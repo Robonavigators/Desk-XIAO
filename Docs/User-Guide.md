@@ -4,6 +4,8 @@
 
 ## First boot
 
+The display shows **Desk-XIAO** while the device starts and waits for Wi-Fi or the setup hotspot.
+
 With no saved Wi-Fi configuration, Desk-XIAO opens its own setup access point. Its name is `Desk-XIAO-XXXX`, with the last four hexadecimal characters of the Wi-Fi station MAC address.
 
 Join this hotspot using the random password shown on the display and open [http://192.168.4.1](http://192.168.4.1). Choose a 2.4 GHz Wi-Fi network, enter the password, and configure your location. You can also save a backup Wi-Fi network. Save and let the device restart.

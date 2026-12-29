@@ -8,6 +8,7 @@ void applyBrightness(uint8_t brightness);
 void initializeBacklight();
 void initializeDisplay();
 void renderDisplay();
+void showDeepSleepScreen();
 String weatherName(int code, bool owm);
 
 #endif // DESK_XIAO_DISPLAY_H

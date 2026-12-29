@@ -33,6 +33,7 @@ void showQuickActions() {
 }
 
 void scheduleWiFiSetup() {
+  if (firmwareInstallBusy()) return;
   prefs.begin("deskbuddy", false);
   prefs.putBool("setup", true);
   prefs.end();
@@ -71,6 +72,7 @@ void performQuickAction() {
       return;
 
     case ACTION_RESTART:
+      if (firmwareInstallBusy()) break;
       if (restartConfirmation &&
           (int32_t)(millis() - restartConfirmDeadline) <= 0) {
         ESP.restart();

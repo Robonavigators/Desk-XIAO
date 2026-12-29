@@ -92,10 +92,11 @@ void loop() {
     if (mdnsStarted) { MDNS.end(); mdnsStarted = false; }
   }
   pollWeatherResult();  // Non-blocking, even during Wi-Fi recovery.
+  serviceFirmwareUpdate();
   if (connected) {
-    if (otaStarted) ArduinoOTA.handle();
+    if (otaStarted && !firmwareUpdateBusy()) ArduinoOTA.handle();
     maintainMQTT();
-    if (activeAlarm < 0 && !toneTestActive &&
+    if (!firmwareUpdateBusy() && activeAlarm < 0 && !toneTestActive &&
         (weatherRefreshRequested || millis() - lastWeather >= WEATHER_INTERVAL))
       refreshWeather();
   }

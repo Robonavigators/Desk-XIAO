@@ -149,6 +149,8 @@ void handleSave() {
     return;
   }
 
+  if (firmwareInstallBusy()) { web.send(409, "text/plain", "Firmware update in progress"); return; }
+
   String ssid = web.arg("ssid");
   String city = web.arg("city");
   String region = web.arg("region");
@@ -336,9 +338,20 @@ void configureRoutes() {
   web.on("/api/config", HTTP_GET, handleConfigAPI);
   web.on("/api/scan", HTTP_GET, handleWiFiScan);
   web.on("/save", HTTP_POST, handleSave);
+  web.on("/api/firmware/check", HTTP_POST, []() {
+    if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
+    if (!requestFirmwareCheck()) { web.send(409, "text/plain", "Update check unavailable"); return; }
+    web.send(202, "text/plain", "Checking for updates");
+  });
+  web.on("/api/firmware/update", HTTP_POST, []() {
+    if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
+    if (!requestFirmwareInstall()) { web.send(409, "text/plain", "Update unavailable; wait for Wi-Fi, clock and alarms"); return; }
+    web.send(202, "text/plain", "Firmware update started");
+  });
   // Test a physical PWM alarm sound only while configuration is authorized.
   web.on("/api/buzzer/test", HTTP_POST, []() {
     if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
+    if (firmwareInstallBusy()) { web.send(409, "text/plain", "Firmware update in progress"); return; }
     if (!buzzerReady) { web.send(503, "text/plain", "Buzzer is unavailable"); return; }
     if (activeAlarm >= 0) { web.send(409, "text/plain", "An alarm is already ringing"); return; }
     String text = web.arg("tone");
@@ -385,6 +398,7 @@ void configureRoutes() {
   web.on("/api/status", HTTP_GET, []() {
     JsonDocument doc;
 
+    firmwareUpdateStatus(doc);
     doc["device"] = deviceId;
     doc["wifi"] = wifiOnline;
     doc["mqtt"] = mqtt.connected();

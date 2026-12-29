@@ -11,5 +11,6 @@
 #include "Portal.h"
 #include "Touch.h"
 #include "System.h"
+#include "FirmwareUpdate.h"
 
 #endif // DESK_XIAO_APP_H

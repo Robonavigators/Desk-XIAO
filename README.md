@@ -92,7 +92,7 @@ No microphone, speaker, amplifier or I2S audio hardware is required.
 ### Flash a precompiled binary
 
 1. Visit [GitHub Releases](https://github.com/Robonavigators/Desk-XIAO/releases/latest).
-2. Download [desk-xiao-s3-full.bin](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/desk-xiao-s3-full.bin) and its [SHA256SUMS.txt](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/SHA256SUMS.txt).
+2. Download [Desk-XIAO.bin](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/Desk-XIAO.bin) and its [SHA256SUMS.txt](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/SHA256SUMS.txt).
 3. Connect the XIAO ESP32-S3 over USB.
 4. Select the correct ESP32-S3 board and serial port in your flashing tool. Flash the merged image at address `0x0`.
 5. Reset the board and follow the [first boot instructions](#first-boot).
@@ -142,7 +142,21 @@ With the board package and libraries installed, and TFT_eSPI configured, run fro
 arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 Firmware/Desk-XIAO
 ```
 
-The [GitHub Actions workflow](.github/workflows/build.yml) installs the required packages, caches dependencies, checks that the embedded dashboard matches its HTML source, compiles the firmware and publishes the merged binary and checksum after a successful main-branch build. Pull request builds do not publish releases.
+The [GitHub Actions workflow](.github/workflows/build.yml) installs the required packages, caches dependencies, checks that the embedded dashboard matches its HTML source, compiles the firmware and publishes the full and OTA binaries and checksums after a successful main-branch build. Pull request builds do not publish releases.
+
+### Wireless firmware updates (OTA)
+
+After installing an OTA-capable full build once over USB, the device checks GitHub for newer published builds when connected and periodically thereafter. The dashboard shows the current build, latest build and progress.
+
+To update, use Quick Actions → Wi-Fi Setup and join the setup hotspot while the device is connected to the internet. Open Settings, check for updates, then select Update firmware. Keep power connected. The device verifies the release's GitHub HTTPS metadata and SHA-256 digest before selecting the inactive application partition for reboot.
+
+Release files:
+
+- `Desk-XIAO.bin` — complete USB flash image at address `0x0`.
+- `Desk-XIAO-OTA.bin` — application-only wireless update. Do not flash it at `0x0`.
+- `SHA256SUMS.txt` — SHA-256 checksums.
+
+The device accepts only newer compatible builds from this repository. The running firmware is left intact if download or checksum verification fails. Automatic rollback after boot depends on the installed bootloader's rollback support; USB recovery remains available. This is experimental and has not been hardware tested. GitHub TLS authentication and the release digest are not a separate offline firmware signature.
 
 ## First boot
 
@@ -267,6 +281,7 @@ The Arduino sketch is kept in [Firmware/Desk-XIAO](Firmware/Desk-XIAO). It conta
 | Certificates | Public CA roots used for weather HTTPS |
 | Mqtt | MQTT and Home Assistant discovery |
 | System | Health checks and experimental thermal management |
+| FirmwareUpdate | GitHub release checks and verified OTA installation |
 | Utilities | Common helpers and device identity |
 
 The `App.h` header brings the module declarations together. Each module has its own header. Weather HTTP operations run in a background FreeRTOS task; the main loop polls the result rather than blocking on a network request.

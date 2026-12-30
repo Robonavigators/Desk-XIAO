@@ -478,36 +478,6 @@ void configureRoutes() {
     web.send(200, "text/plain", String("Playing ") + TONE_NAMES[toneTestSelection] + " on the buzzer for 5 seconds");
   });
 
-  // Send the exact rendered sprite, in little-endian RGB565.
-  // The synchronous WebServer and renderer run in the same loop.
-  web.on("/api/screen", HTTP_GET, []() {
-    if (recoveryAPActive && !setupClientAuthorized()) { web.send(403, "text/plain", "Setup screen private"); return; }
-    if (!displayReady || DISPLAY_W != 160 || DISPLAY_H != 128) {
-      web.send(503, "text/plain", "Screen unavailable");
-      return;
-    }
-    constexpr size_t bytes = 160 * 128 * 2;
-    uint8_t* frame = static_cast<uint8_t*>(ps_malloc(bytes));
-    if (!frame) frame = static_cast<uint8_t*>(malloc(bytes));
-    if (!frame) {
-      web.send(503, "text/plain", "Screen memory unavailable");
-      return;
-    }
-    for (int y = 0; y < 128; ++y) {
-      for (int x = 0; x < 160; ++x) {
-        const uint16_t pixel = canvas.readPixel(x, y);
-        const size_t pos = (y * 160 + x) * 2;
-        frame[pos] = static_cast<uint8_t>(pixel);
-        frame[pos + 1] = static_cast<uint8_t>(pixel >> 8);
-      }
-    }
-    web.sendHeader("Cache-Control", "no-store");
-    web.setContentLength(bytes);
-    web.send(200, "application/octet-stream", "");
-    web.sendContent(reinterpret_cast<const char*>(frame), bytes);
-    free(frame);
-  });
-
   web.on("/api/status", HTTP_GET, []() {
     JsonDocument doc;
 
@@ -560,7 +530,6 @@ void configureRoutes() {
     doc["alarmRinging"] = activeAlarm >= 0;
     doc["uptimeSeconds"] = millis() / 1000;
     // Additional read-only fields consumed by the web dashboard.
-    doc["screenMirror"] = displayReady && DISPLAY_W == 160 && DISPLAY_H == 128 && (!recoveryAPActive || setupClientAuthorized());
     if (recoveryAPActive) doc["apIp"] = WiFi.softAPIP().toString();
     struct tm localNow;
     const bool clockSynced = cfg.timezoneReady && getLocalTime(&localNow, 2);

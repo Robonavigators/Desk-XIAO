@@ -49,6 +49,8 @@ void loadSettings() {
     prefs.getBool("alarmmaster", true);
 
   cfg.automaticUpdates = prefs.getBool("autoupdate", true);
+  cfg.autoSwitchSeconds = prefs.getUShort("autoswitch", 0);
+  if (cfg.autoSwitchSeconds > MAX_AUTO_SWITCH_SECONDS) cfg.autoSwitchSeconds = 0;
   robotExpression = prefs.getUChar("emotion", 0);
   if (robotExpression >= EMOTION_COUNT) robotExpression = 0;
 
@@ -149,6 +151,7 @@ void saveSettings() {
   prefs.putString("otapass", cfg.otaPassword);
 
   prefs.putBool("hour24", cfg.hour24);
+  prefs.putUShort("autoswitch", cfg.autoSwitchSeconds);
   prefs.putUChar("emotion", robotExpression);
 
   prefs.putBool(

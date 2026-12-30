@@ -75,6 +75,7 @@ static void setAccentText() {
 
 // Keep the splash visible while Wi-Fi starts, without blocking recovery.
 static bool startupScreenActive = true;
+bool displayStartupActive() { return startupScreenActive; }
 static uint32_t startupScreenStartedAt = 0;
 
 static void drawStartupScreen() {

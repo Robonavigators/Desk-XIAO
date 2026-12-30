@@ -51,6 +51,7 @@ struct Settings {
   bool hour24 = true;
   bool alarmsMaster = true;
   bool automaticUpdates = true;
+  uint16_t autoSwitchSeconds = 0; // 0 keeps manual mode
 
   uint8_t brightness = 180;
 

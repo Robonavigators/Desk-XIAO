@@ -11,10 +11,12 @@ uint8_t tapCount = 0;
 uint32_t rawChangedAt = 0;
 uint32_t pressedAt = 0;
 uint32_t releasedAt = 0;
+static uint32_t lastScreenActivity = 0;
 
 void chooseScreen(uint8_t next) {
   if (next >= SCREEN_COUNT) next = SCREEN_CLOCK;
   screenIndex = next;
+  lastScreenActivity = millis();
   quickMenuOpen = false;
   mqttDirty = true;
   lastDraw = 0;
@@ -22,6 +24,23 @@ void chooseScreen(uint8_t next) {
 
 void switchNextScreen() {
   chooseScreen((screenIndex + 1) % SCREEN_COUNT);
+}
+
+// Auto mode uses the same screen-selection path as touch and MQTT.
+// Restart the interval after interruptions or interaction, never catch up.
+void serviceScreenCycle() {
+  const uint32_t now = millis();
+  const bool recoveryVisible = recoveryAPActive && !recoveryDisplayDismissed &&
+    (setupRequired || WiFi.status() != WL_CONNECTED);
+  if (!cfg.autoSwitchSeconds || !displayReady || displayStartupActive() ||
+      recoveryVisible || quickMenuOpen || activeAlarm >= 0 ||
+      firmwareInstallBusy() || rawTouchLast || stableTouch || tapCount) {
+    lastScreenActivity = now;
+    return;
+  }
+  if (now - lastScreenActivity >= uint32_t(cfg.autoSwitchSeconds) * 1000UL) {
+    switchNextScreen();
+  }
 }
 
 void showQuickActions() {
@@ -185,6 +204,7 @@ void longPress() {
 }
 
 void dispatchFinishedTapSequence() {
+  lastScreenActivity = millis();
   uint8_t count = tapCount;
   tapCount = 0;
 

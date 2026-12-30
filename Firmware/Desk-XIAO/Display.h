@@ -8,6 +8,7 @@ void applyBrightness(uint8_t brightness);
 void initializeBacklight();
 void initializeDisplay();
 void renderDisplay();
+bool displayStartupActive();
 void showDeepSleepScreen();
 String weatherName(int code, bool owm);
 

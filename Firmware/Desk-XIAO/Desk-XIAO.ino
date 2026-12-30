@@ -133,6 +133,8 @@ void loop() {
     publishStates();
   }
 
+  serviceScreenCycle();
+
   // Animate at up to 20 FPS only while the face is visible.
   const bool faceVisible = activeAlarm < 0 && !quickMenuOpen &&
     screenIndex == SCREEN_EYES &&

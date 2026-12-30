@@ -112,6 +112,8 @@ A double tap on the clock switches the time format. On the weather screen it ref
 
 The quick actions menu has Wi-Fi Setup, Refresh Weather, Alarms, Robot Eyes, Clock, Restart and Exit. Restart asks for confirmation.
 
+In **Settings → Display**, set **Auto mode switching time** to 1–300 seconds to cycle through Clock, Weather, Forecast, Alarms and Robot Eyes. Set it to 0 (default) to keep manual switching. Touch interaction resets the timer, and alarms, the quick menu, Wi-Fi recovery screens and firmware installation pause it. The interval is remembered after reboot.
+
 Your selected text color is used on every TFT screen. Deep sleep is not automatic; when the deep-sleep routine is used, the display shows **Going to Deep Sleep** and **Zzz** before switching off.
 
 Use the eye icon beside a password field to show or hide the text you are entering. Saved passwords remain hidden.

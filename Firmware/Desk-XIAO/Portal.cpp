@@ -41,6 +41,7 @@ void handleConfigAPI() {
   doc["country"] = cfg.country;
   doc["accent"] = cfg.accent;
   doc["hour24"] = cfg.hour24;
+  doc["autoSwitchSeconds"] = cfg.autoSwitchSeconds;
 
   doc["mqttHost"] = cfg.mqttHost;
   doc["mqttUser"] = cfg.mqttUser;
@@ -205,6 +206,22 @@ void handleSave() {
     return;
   }
 
+  // Missing fields from older dashboards retain the stored interval.
+  uint16_t autoSwitchSeconds = cfg.autoSwitchSeconds;
+  if (web.hasArg("autoSwitchSeconds")) {
+    const String value = web.arg("autoSwitchSeconds");
+    bool valid = !value.isEmpty() && value.length() <= 3;
+    for (unsigned i = 0; valid && i < value.length(); ++i) {
+      if (value[i] < '0' || value[i] > '9') valid = false;
+    }
+    const long seconds = value.toInt();
+    if (!valid || seconds < 0 || seconds > MAX_AUTO_SWITCH_SECONDS) {
+      web.send(400, "text/plain", "Invalid auto mode switching time (0-300 seconds)");
+      return;
+    }
+    autoSwitchSeconds = uint16_t(seconds);
+  }
+
   // Validate new alarms before committing changes.
   Alarm updated[10];
 
@@ -278,6 +295,7 @@ void handleSave() {
 
   cfg.hour24 =
     web.arg("hour24") == "1";
+  cfg.autoSwitchSeconds = autoSwitchSeconds;
 
   if (web.hasArg("clearowm")) {
     cfg.weatherKey = "";
@@ -471,6 +489,7 @@ void configureRoutes() {
       !(recoveryAPActive && !recoveryDisplayDismissed &&
         (setupRequired || WiFi.status() != WL_CONNECTED));
     doc["accent"] = cfg.accent;
+    doc["autoSwitchSeconds"] = cfg.autoSwitchSeconds;
     doc["wifi"] = wifiOnline;
     doc["mqtt"] = mqtt.connected();
     doc["quickActionsOpen"] = quickMenuOpen;

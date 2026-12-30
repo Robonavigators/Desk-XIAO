@@ -39,6 +39,7 @@ constexpr uint32_t DOUBLE_TAP_WINDOW = 330;
 constexpr uint32_t LONG_PRESS_TIME = 1000;
 constexpr uint32_t MULTITAP_WINDOW = 390;
 constexpr uint8_t SCREEN_COUNT = 5;
+constexpr uint16_t MAX_AUTO_SWITCH_SECONDS = 300;
 constexpr uint8_t QUICK_ACTION_COUNT = 7;
 constexpr uint8_t TONE_COUNT = 8;
 constexpr uint8_t EMOTION_COUNT = 100;

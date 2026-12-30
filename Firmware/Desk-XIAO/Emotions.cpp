@@ -3,8 +3,7 @@
 
 namespace {
 uint32_t emotionStartedAt = 0;
-uint32_t emotionSavedAt = 0;
-bool emotionSavePending = false;
+uint32_t lastEmotionChange = 0;
 
 // Integer triangle wave keeps animation independent of frame rate.
 int emotionWave(uint32_t t, uint32_t period, int amplitude) {
@@ -55,27 +54,61 @@ const char* emotionName(uint8_t id) {
   return EMOTION_DEFINITIONS[id < EMOTION_COUNT ? id : 0].name;
 }
 
-void selectEmotion(uint8_t id) {
-  if (id >= EMOTION_COUNT) return;
-  if (robotExpression != id) {
-    robotExpression = id;
-    emotionSavePending = true;
-    emotionSavedAt = millis();
+// Store only deliberate mode changes, never each randomly chosen face.
+bool selectEmotionMode(int id, bool showScreen) {
+  if (id < -1 || id >= EMOTION_COUNT || firmwareInstallBusy()) return false;
+  if (cfg.emotionMode != id) {
+    if (!prefs.begin("deskbuddy", false)) return false;
+    const bool saved = prefs.putInt("emotionMode", id) == sizeof(int32_t);
+    prefs.end();
+    if (!saved) return false;
+    cfg.emotionMode = int8_t(id);
   }
-  emotionStartedAt = millis();
-  chooseScreen(SCREEN_EYES);
+  if (id >= 0) robotExpression = uint8_t(id);
+  emotionStartedAt = lastEmotionChange = millis();
+  lastDraw = 0;
+  if (showScreen) chooseScreen(SCREEN_EYES);
+  return true;
+}
+
+void selectEmotion(uint8_t id) {
+  if (id < EMOTION_COUNT && !selectEmotionMode(id, true))
+    Serial.println("Could not save emotion mode");
+}
+
+bool setEmotionInterval(uint8_t seconds) {
+  if (seconds < 1 || seconds > 60 || cfg.emotionMode >= 0 || firmwareInstallBusy()) return false;
+  if (cfg.emotionIntervalSeconds != seconds) {
+    if (!prefs.begin("deskbuddy", false)) return false;
+    const bool saved = prefs.putUInt("emoInterval", seconds) == sizeof(uint32_t);
+    prefs.end();
+    if (!saved) return false;
+    cfg.emotionIntervalSeconds = seconds;
+  }
+  lastEmotionChange = millis();
+  return true;
 }
 
 void serviceEmotion() {
-  if (!emotionSavePending || firmwareInstallBusy() ||
-      millis() - emotionSavedAt < 1500UL) return;
-  emotionSavedAt = millis();
-  // Coalesce rapid browsing into one NVS write.
-  if (prefs.begin("deskbuddy", false)) {
-    const bool saved = prefs.putUChar("emotion", robotExpression) == 1;
-    prefs.end();
-    if (saved) emotionSavePending = false;
+  const uint32_t now = millis();
+  const bool recoveryVisible = recoveryAPActive && !recoveryDisplayDismissed &&
+    (setupRequired || WiFi.status() != WL_CONNECTED);
+  // Like Desk-Companion, auto emotions run only on the face screen.
+  // Let elapsed time carry across normal screen changes, as in Desk-Companion.
+  // Pause during interruptions and never override the screen timer.
+  if (cfg.emotionMode >= 0 || !displayReady || displayStartupActive() ||
+      activeAlarm >= 0 || quickMenuOpen ||
+      recoveryVisible || firmwareInstallBusy()) {
+    lastEmotionChange = now;
+    return;
   }
+  if (screenIndex != SCREEN_EYES ||
+      now - lastEmotionChange < uint32_t(cfg.emotionIntervalSeconds) * 1000UL) return;
+  uint8_t next = uint8_t(random(0, EMOTION_COUNT - 1));
+  if (next >= robotExpression) ++next; // uniform choice, excluding current face
+  robotExpression = next;
+  emotionStartedAt = lastEmotionChange = now;
+  lastDraw = 0;
 }
 
 void drawEmotionFace(uint8_t id, uint16_t fg, uint16_t bg) {

@@ -50,7 +50,9 @@ struct Settings {
   bool hour24 = true;
   bool alarmsMaster = true;
   bool automaticUpdates = true;
-  uint16_t autoSwitchSeconds = 0; // 0 keeps manual mode
+  uint16_t autoSwitchSeconds = 0; // 0 keeps manual screen switching
+  int8_t emotionMode = -1; // -1: automatic; 0-99: fixed face
+  uint8_t emotionIntervalSeconds = 5;
 
   uint8_t brightness = 180;
 

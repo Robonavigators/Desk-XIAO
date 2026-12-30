@@ -117,7 +117,7 @@ Use the eye icon beside a password field to show or hide the text you are enteri
 
 ### Emotions
 
-Open **Emotions** in the dashboard and expand **Emotion mode** to search or scroll through all 100 expressions. Each row previews the actual face artwork; tap any row to switch the TFT to that expression immediately. The selected face uses your saved TFT color and is remembered after a short delay.
+Open **Emotions** in the dashboard and expand **Emotion mode** to search or scroll through all 100 expressions. Each row previews the actual face artwork; tap any row to switch the TFT to that expression immediately. The selected face uses your saved TFT color. Choose **Automatic — all 100 emotions** at the top of the list, set the emotion change interval (1–60 seconds, default 5), then press Save. Automatic mode randomly chooses a different face while Robot Eyes is visible; fixed mode holds the selected face. Fresh devices start in automatic mode and existing selections are kept during upgrades. Mode and interval are saved across reboots. Like Desk-Companion, manually tapping to move to another screen returns a fixed selection to automatic mode. Automatic screen switching is a separate setting.
 
 Expression selection works on your regular local Wi-Fi and on the setup hotspot. The library can be browsed even when the device is offline. An active alarm or firmware installation takes priority; selecting from the setup hotspot can dismiss the recovery screen without closing the hotspot. Other settings remain setup-hotspot only.
 

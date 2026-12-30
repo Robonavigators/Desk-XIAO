@@ -131,11 +131,17 @@ void singleTap() {
       lastDraw = 0;
     } else {
       alarmCursor = 0;
+      if (cfg.emotionMode >= 0 && !selectEmotionMode(-1, false))
+        Serial.println("Could not save automatic emotion mode");
       chooseScreen(SCREEN_EYES);
     }
     return;
   }
 
+  // A deliberate single tap leaves a fixed face and restores automatic mode,
+  // matching Desk-Companion. Automatic screen rotation does not change the mode.
+  if (cfg.emotionMode >= 0 && !selectEmotionMode(-1, false))
+    Serial.println("Could not save automatic emotion mode");
   switchNextScreen();
 }
 

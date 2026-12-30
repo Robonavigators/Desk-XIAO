@@ -16,6 +16,8 @@ struct EmotionDefinition {
 static_assert(sizeof(FaceCommand) == 7, "Face command must stay compact");
 
 const char* emotionName(uint8_t id);
+bool selectEmotionMode(int id, bool showScreen = true);
+bool setEmotionInterval(uint8_t seconds);
 void selectEmotion(uint8_t id);
 void serviceEmotion();
 void drawEmotionFace(uint8_t id, uint16_t fg, uint16_t bg);

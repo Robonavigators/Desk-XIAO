@@ -388,16 +388,19 @@ void configureRoutes() {
       web.send(409, "text/plain", "Wait for the alarm or firmware update to finish"); return;
     }
     const String value = web.arg("id");
-    if (value.isEmpty() || value.length() > 2) {
+    const bool automatic = value == "-1";
+    if (!automatic && (value.isEmpty() || value.length() > 2)) {
       web.send(400, "text/plain", "Invalid emotion"); return;
     }
-    for (unsigned i = 0; i < value.length(); ++i) {
-      if (value[i] < '0' || value[i] > '9') {
-        web.send(400, "text/plain", "Invalid emotion"); return;
+    if (!automatic) {
+      for (unsigned i = 0; i < value.length(); ++i) {
+        if (value[i] < '0' || value[i] > '9') {
+          web.send(400, "text/plain", "Invalid emotion"); return;
+        }
       }
     }
-    const int id = value.toInt();
-    if (id < 0 || id >= EMOTION_COUNT) {
+    const int id = automatic ? -1 : value.toInt();
+    if (id < -1 || id >= EMOTION_COUNT) {
       web.send(400, "text/plain", "Invalid emotion"); return;
     }
     if (recoveryAPActive && !recoveryDisplayDismissed &&
@@ -407,12 +410,42 @@ void configureRoutes() {
       }
       // A deliberate selection from the setup page dismisses only the screen,
       // never the recovery access point or reconnection service.
-      recoveryDisplayDismissed = true;
     }
-    selectEmotion(uint8_t(id));
+    if (!selectEmotionMode(id, true)) {
+      web.send(500, "text/plain", "Could not save emotion mode"); return;
+    }
+    if (recoveryAPActive && !recoveryDisplayDismissed &&
+        (setupRequired || WiFi.status() != WL_CONNECTED)) recoveryDisplayDismissed = true;
     JsonDocument doc;
+    doc["emotionMode"] = cfg.emotionMode;
+    doc["emotionInterval"] = cfg.emotionIntervalSeconds;
     doc["emotionId"] = robotExpression;
     doc["emotionName"] = emotionName(robotExpression);
+    String response;
+    serializeJson(doc, response);
+    web.sendHeader("Cache-Control", "no-store");
+    web.send(200, "application/json", response);
+  });
+  web.on("/api/emotion/interval", HTTP_POST, []() {
+    if (!emotionClientAuthorized() || web.header("X-Desk-XIAO-Request") != "1") {
+      web.send(403, "text/plain", "Local dashboard only"); return;
+    }
+    if (firmwareInstallBusy() || activeAlarm >= 0 || !displayReady) {
+      web.send(409, "text/plain", "Wait for the alarm or firmware update to finish"); return;
+    }
+    const String raw = web.arg("seconds");
+    const long seconds = raw.toInt();
+    if (seconds < 1 || seconds > 60 || raw != String(seconds)) {
+      web.send(400, "text/plain", "Choose 1 to 60 seconds"); return;
+    }
+    if (cfg.emotionMode >= 0) {
+      web.send(400, "text/plain", "Select Automatic first"); return;
+    }
+    if (!setEmotionInterval(uint8_t(seconds))) {
+      web.send(500, "text/plain", "Could not save interval"); return;
+    }
+    JsonDocument doc;
+    doc["emotionInterval"] = cfg.emotionIntervalSeconds;
     String response;
     serializeJson(doc, response);
     web.sendHeader("Cache-Control", "no-store");
@@ -483,6 +516,8 @@ void configureRoutes() {
     doc["emotionId"] = robotExpression;
     doc["emotionName"] = emotionName(robotExpression);
     doc["emotionCount"] = EMOTION_COUNT;
+    doc["emotionMode"] = cfg.emotionMode;
+    doc["emotionInterval"] = cfg.emotionIntervalSeconds;
     doc["emotionControl"] = emotionClientAuthorized() && displayReady;
     doc["emotionVisible"] = displayReady && screenIndex == SCREEN_EYES &&
       !quickMenuOpen && activeAlarm < 0 &&

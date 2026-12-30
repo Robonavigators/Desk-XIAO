@@ -51,8 +51,13 @@ void loadSettings() {
   cfg.automaticUpdates = prefs.getBool("autoupdate", true);
   cfg.autoSwitchSeconds = prefs.getUShort("autoswitch", 0);
   if (cfg.autoSwitchSeconds > MAX_AUTO_SWITCH_SECONDS) cfg.autoSwitchSeconds = 0;
-  robotExpression = prefs.getUChar("emotion", 0);
-  if (robotExpression >= EMOTION_COUNT) robotExpression = 0;
+  // Preserve an existing manual selection when migrating from older versions.
+  const int legacyMode = prefs.isKey("emotion") ? int(prefs.getUChar("emotion", 0)) : -1;
+  const int savedMode = prefs.getInt("emotionMode", legacyMode);
+  cfg.emotionMode = savedMode >= 0 && savedMode < EMOTION_COUNT ? int8_t(savedMode) : -1;
+  robotExpression = cfg.emotionMode < 0 ? 0 : uint8_t(cfg.emotionMode);
+  const uint32_t seconds = prefs.getUInt("emoInterval", 5);
+  cfg.emotionIntervalSeconds = seconds >= 1 && seconds <= 60 ? uint8_t(seconds) : 5;
 
   cfg.brightness =
     prefs.getUChar("bright", 180);
@@ -152,7 +157,6 @@ void saveSettings() {
 
   prefs.putBool("hour24", cfg.hour24);
   prefs.putUShort("autoswitch", cfg.autoSwitchSeconds);
-  prefs.putUChar("emotion", robotExpression);
 
   prefs.putBool(
     "alarmmaster",

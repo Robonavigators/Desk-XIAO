@@ -553,6 +553,42 @@ section[data-page]+section[data-page]{border-top-color:#9fb6cd44}
 .emotion-grid{max-height:min(66vh,640px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#90abc6 transparent;padding:4px 7px 5px 4px;align-content:start}
 .emotion-grid:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media(max-width:700px){.emotion-grid{max-height:min(62vh,560px)}}
+</style><style>
+/* Mint + lavender Liquid Glass palette. TFT accent remains independent. */
+:root{
+  --primary:#6743a5;--background:#f9fcfa;--card:#fff;--text:#25243a;
+  --muted:#56596d;--border:#dce5e0;--accent-light:#e9f8f0;
+  --mint:#d1f4e4;--lavender:#e9dfff;--green:#246d55;--purple:#6743a5;
+}
+html{background:#fbfdfc}
+body{background:radial-gradient(ellipse at 6% 8%,#c7f2dfb8 0,transparent 42%),radial-gradient(ellipse at 96% 17%,#e5d5ffb8 0,transparent 46%),linear-gradient(145deg,#fff 0%,#f8fdfb 52%,#fbf8ff 100%);background-attachment:fixed;min-height:100vh}
+header,nav{background:rgba(255,255,255,.84);border-color:#ffffff;box-shadow:0 6px 28px #45386c0b}
+.logo,nav .logo{background:linear-gradient(145deg,#d9f6e7,#e4d6fc);color:#4d347c;box-shadow:inset 0 1px 1px #fff,0 5px 12px #62439519}
+nav button.active{background:linear-gradient(120deg,#e4f8ed,#eee5ff);color:#523483;border-color:#fff;box-shadow:0 3px 12px #62439512,inset 0 1px 0 #fff}
+nav button:hover:not(.active){background:#edf8f2;color:var(--green)}
+.card,.savebar,#fwNotice{background:#ffffffd9;border-color:#ffffff;box-shadow:0 12px 32px #42365f0c,inset 0 1px 0 #fff}
+.hero{background:linear-gradient(125deg,#e8faefed 0%,#ffffffed 47%,#eee5ffed 100%);border-color:#fff}
+.hero-stage{background:radial-gradient(ellipse at 50% 30%,#ffffffcb 0%,transparent 75%)}
+.hero .info .now-label,.hero .info .current-face{color:var(--green)}
+.hero .info p,.preview-label{color:var(--muted)}
+.metric-icon{background:linear-gradient(145deg,#e6f7ed,#ede3fc);color:var(--purple)}
+.field input:not([type=color]):not([type=checkbox]),.field select,.alarm-row input:not([type=checkbox]),.alarm-row select,.emotion-tools input,.demo-select select{background:#ffffffe0;border-color:#d6e3dc;color:var(--text)}
+input:focus,select:focus,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline-color:#7956b8;border-color:#997bc8}
+.btn{color:#4b3a70;background:#ffffffd9;border-color:#e2dbea;box-shadow:0 3px 10px #62439509}
+.btn.primary,.hero-link{background:#6743a5;color:#fff;border-color:#6743a5;box-shadow:0 4px 12px #6743a526}
+.btn.primary:hover:not(:disabled),.hero-link:hover{background:#56358e;color:#fff}
+.update-switch input:checked{background:#287c5b}
+.password-toggle{color:var(--muted)}
+.password-toggle:hover:not(:disabled){background:#e8f7ee;color:var(--green)}
+.emotion-search-box{border-color:#d6e3dc;color:var(--green)}
+.emotion-search-box:focus-within{border-color:#997bc8;box-shadow:0 0 0 3px #e9dfff}
+.emotion-grid{scrollbar-color:#b8a5d6 transparent;border-color:#e2e8df}
+.emotion-tile[aria-pressed=true]{background:linear-gradient(120deg,#e6f8ed,#eee5ff);border-color:#8c6bc3;color:#50347f;box-shadow:0 0 0 1px #8c6bc34d}
+.emotion-tile[aria-pressed=true]:after{color:var(--purple)}
+.emotion-tile:hover:not(:disabled){border-color:#bba8df}
+.notice{background:#eee5ff;color:#4b3379}
+section[data-page]+section[data-page]{border-top-color:#dce5e0}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header,nav,.savebar,#fwNotice{-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}}
 </style></head><body><header>
 <div class="brand">
 <span class="logo">

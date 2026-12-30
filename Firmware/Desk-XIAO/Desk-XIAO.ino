@@ -38,7 +38,6 @@ void setup() {
   initializeBacklight();
   initializeDisplay();
 
-  dht.begin();
   initializeBuzzer();
 
   configureRoutes();
@@ -106,20 +105,10 @@ void loop() {
     checkAlarms();
   }
 
-  if (
-    millis() - lastSensor >= SENSOR_INTERVAL
-  ) {
-    lastSensor = millis();
-
-    float t = dht.readTemperature();
-    float h = dht.readHumidity();
-
-    if (isfinite(t)) roomTemp = t;
-    if (isfinite(h)) roomHumidity = h;
-
+  // The ESP32's internal chip temperature is independent of room sensors.
+  if (millis() - lastThermalCheck >= THERMAL_CHECK_INTERVAL) {
+    lastThermalCheck = millis();
     checkThermal();
-
-    mqttDirty = true;
   }
 
   if (

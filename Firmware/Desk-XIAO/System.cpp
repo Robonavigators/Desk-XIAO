@@ -121,8 +121,8 @@ void printHealthDiagnostics() {
   Serial.println(alarmCount);
   Serial.print("Alarm currently ringing: ");
   Serial.println(activeAlarm >= 0 ? "yes" : "no");
-  Serial.print("Room sensor temperature: ");
-  if (isfinite(roomTemp)) Serial.println(roomTemp, 1);
+  Serial.print("CPU temperature: ");
+  if (thermalSensorOK && isfinite(thermalLastReadingC)) Serial.println(thermalLastReadingC, 1);
   else Serial.println("not ready");
   Serial.print("Weather provider: ");
   Serial.println(weather.provider);

@@ -18,7 +18,6 @@ The glass-style dashboard runs on the XIAO itself. No phone app or external web 
 
 - Clock with 12-hour and 24-hour formats
 - Current weather and a three-day forecast
-- Room temperature and humidity
 - Up to 10 alarms with eight buzzer sounds
 - 100 animated facial expressions, with touch and dashboard controls
 - Custom display text color
@@ -32,7 +31,6 @@ The glass-style dashboard runs on the XIAO itself. No phone app or external web 
 | --- | --- |
 | Board | Seeed Studio XIAO ESP32-S3 |
 | Display | 1.8-inch ST7735 SPI TFT (160 × 128) |
-| Temperature sensor | DHT11 |
 | Touch sensor | TTP223, active HIGH |
 | Buzzer | 3-pin passive buzzer |
 | Power | USB supply |
@@ -44,13 +42,12 @@ The glass-style dashboard runs on the XIAO itself. No phone app or external web 
 | TFT | CS | D0 | 1 |
 | TFT | DC | D1 | 2 |
 | TFT | RST | D2 | 3 |
-| DHT11 | DATA | D3 | 4 |
 | TTP223 | OUT | D4 | 5 |
 | Buzzer | SIG | D5 | 6 |
 | TFT | SCLK | D8 | 7 |
 | TFT | MOSI | D10 | 9 |
 
-Connect all grounds together. Use 3.3 V-compatible GPIO signals and check each module's power requirements before connecting power. A bare DHT11 may require a data pull-up resistor. The TFT backlight needs a suitable supply for your panel. D6, D7 and D9 are unused by default. The optional PWM backlight and status LED are disabled.
+Connect all grounds together. Use 3.3 V-compatible GPIO signals and check each module's power requirements before connecting power. The TFT backlight needs a suitable supply for your panel. D3, D6, D7 and D9 are unused by default. The optional PWM backlight and status LED are disabled.
 
 Set the TTP223 to active-HIGH momentary mode. The firmware uses the internal pull-down resistor on D4. No I2S speaker, microphone or amplifier is required.
 
@@ -153,7 +150,7 @@ New releases use version numbers such as **v1.00**, **v1.01** and **v1.02**. Doc
 
 ## Home Assistant (optional)
 
-Desk-XIAO supports MQTT Discovery. Connect Home Assistant to your local MQTT broker, then enter the same broker address, port (usually 1883) and credentials in the Desk-XIAO setup dashboard. It can expose temperature, humidity, screen selection and alarm controls/status.
+Desk-XIAO supports MQTT Discovery. Connect Home Assistant to your local MQTT broker, then enter the same broker address, port (usually 1883) and credentials in the Desk-XIAO setup dashboard. It can expose screen selection and alarm controls/status.
 
 MQTT is not encrypted by the firmware. Use a trusted network and a private broker.
 
@@ -174,8 +171,6 @@ If you want to change the code instead of flashing a ready-made binary:
 | TFT_eSPI | 2.5.43 |
 | ArduinoJson | 7.4.3 |
 | PubSubClient | 2.8 |
-| DHT sensor library | 1.4.7 |
-| Adafruit Unified Sensor | 1.2.0 |
 
 With the same dependencies installed, Arduino CLI users can run:
 

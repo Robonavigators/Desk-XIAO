@@ -96,8 +96,6 @@ DNSServer dns;
 WiFiClient mqttNetwork;
 PubSubClient mqtt(mqttNetwork);
 
-DHT dht(DHT_PIN, DHT11);
-
 TFT_eSPI tft;
 TFT_eSprite canvas(&tft);
 
@@ -137,11 +135,9 @@ bool requestSleep = false; // Reserved for future alarm-safe power handling.
 
 uint8_t screenIndex = 0;
 
-float roomTemp = NAN;
-float roomHumidity = NAN;
 
 uint32_t lastDraw = 0;
-uint32_t lastSensor = 0;
+uint32_t lastThermalCheck = 0;
 uint32_t lastWeather = 0;
 uint32_t lastMqttPublish = 0;
 uint32_t lastMqttAttempt = 0;

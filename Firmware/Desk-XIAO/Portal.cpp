@@ -541,12 +541,6 @@ void configureRoutes() {
     doc["screen"] =
       SCREEN_NAMES[screenIndex];
 
-    if (isfinite(roomTemp))
-      doc["temperature"] = roomTemp;
-
-    if (isfinite(roomHumidity))
-      doc["humidity"] = roomHumidity;
-
     String json;
     serializeJson(doc, json);
 

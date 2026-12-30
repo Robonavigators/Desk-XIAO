@@ -21,20 +21,6 @@ void mqttPublish(
 void publishStates() {
   if (!mqtt.connected()) return;
 
-  if (isfinite(roomTemp)) {
-    mqttPublish(
-      "temperature/state",
-      String(roomTemp, 1)
-    );
-  }
-
-  if (isfinite(roomHumidity)) {
-    mqttPublish(
-      "humidity/state",
-      String(roomHumidity, 1)
-    );
-  }
-
   mqttPublish(
     "screen/state",
     SCREEN_NAMES[screenIndex]
@@ -127,20 +113,6 @@ void mqttDiscovery(
 
   String kind(component);
 
-  if (kind == "sensor") {
-    doc["state_class"] = "measurement";
-
-    if (String(objectId) == "temperature") {
-      doc["device_class"] = "temperature";
-      doc["unit_of_measurement"] = "°C";
-    }
-
-    if (String(objectId) == "humidity") {
-      doc["device_class"] = "humidity";
-      doc["unit_of_measurement"] = "%";
-    }
-  }
-
   if (kind == "select") {
     JsonArray options =
       doc["options"].to<JsonArray>();
@@ -173,19 +145,13 @@ void mqttDiscovery(
 }
 
 void publishDiscovery() {
-  mqttDiscovery(
-    "sensor",
-    "temperature",
-    "Room Temperature",
-    "temperature"
-  );
-
-  mqttDiscovery(
-    "sensor",
-    "humidity",
-    "Room Humidity",
-    "humidity"
-  );
+  // Clear retained room-sensor entities and readings from older firmware.
+  // Empty retained MQTT messages delete the obsolete topics.
+  for (const char* id : {"temperature", "humidity"}) {
+    const String topic = "homeassistant/sensor/deskbuddy_" + deviceId + "_" + id + "/config";
+    mqtt.publish(topic.c_str(), "", true);
+    mqttPublish(String(id) + "/state", "");
+  }
 
   mqttDiscovery(
     "select",

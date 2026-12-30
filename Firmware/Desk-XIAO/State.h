@@ -12,7 +12,6 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
-#include <DHT.h>
 #include <TFT_eSPI.h>
 #include <esp_sleep.h>
 #include <driver/gpio.h>
@@ -126,7 +125,6 @@ extern WebServer web;
 extern DNSServer dns;
 extern WiFiClient mqttNetwork;
 extern PubSubClient mqtt;
-extern DHT dht;
 extern TFT_eSPI tft;
 extern TFT_eSprite canvas;
 extern bool displayReady;
@@ -159,10 +157,8 @@ extern bool forceSetup;
 extern bool mqttDirty;
 extern bool requestSleep;
 extern uint8_t screenIndex;
-extern float roomTemp;
-extern float roomHumidity;
 extern uint32_t lastDraw;
-extern uint32_t lastSensor;
+extern uint32_t lastThermalCheck;
 extern uint32_t lastWeather;
 extern uint32_t lastMqttPublish;
 extern uint32_t lastMqttAttempt;

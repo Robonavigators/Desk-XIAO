@@ -146,17 +146,13 @@ void drawClock() {
   setAccentText();
   canvas.setTextFont(1);
   canvas.setTextSize(2);
-  canvas.setCursor(6, 32);
-  canvas.print(valid ? timeLabel(now.tm_hour, now.tm_min) : String("--:--"));
+  const String clockText = valid ? timeLabel(now.tm_hour, now.tm_min) : String("--:--");
+  canvas.setCursor((DISPLAY_W - canvas.textWidth(clockText)) / 2, 45);
+  canvas.print(clockText);
   canvas.setTextSize(1);
   char date[24] = "Syncing location";
   if (valid) strftime(date, sizeof(date), "%a %d %b %Y", &now);
-  printFit(String(date), 7, 60, DISPLAY_W - 14);
-  String temp = isfinite(roomTemp) ? String(roomTemp,1) + " C" : "--";
-  String rh = isfinite(roomHumidity) ? String(roomHumidity,0) + "%" : "--";
-  setAccentText();
-  printFit("Room: " + temp, 7, 79, 90);
-  printFit("RH: " + rh, 99, 79, 58);
+  printFit(String(date), max(7, (DISPLAY_W - canvas.textWidth(String(date))) / 2), 75, DISPLAY_W - 14);
   drawFooter(wifiOnline ? "Wi-Fi connected" : "Wi-Fi offline");
 }
 

@@ -10,11 +10,10 @@
 // TFT_eSPI's driver pins must also be configured in its library setup:
 // see config/TFT_eSPI_User_Setup.h in the repository.
 // TFT CS=D0, DC=D1, RST=D2, SCLK=D8, MOSI=D10.
-#define DHT_PIN         D3
 #define TOUCH_PIN       D4
 #define BUZZER_PIN      D5
 
-// No discrete LED is fitted. Leave D6, D7 and D9 available.
+// No discrete LED is fitted. Leave D3, D6, D7 and D9 available.
 #define USE_STATUS_LED  0
 // Status LED only if you add one later. D6 is currently unallocated.
 #define STATUS_LED      D6
@@ -31,7 +30,7 @@
 #define DISPLAY_ROTATION 1
 
 constexpr uint32_t WEATHER_INTERVAL = 1800000UL;
-constexpr uint32_t SENSOR_INTERVAL = 4000UL;
+constexpr uint32_t THERMAL_CHECK_INTERVAL = 4000UL;
 constexpr uint32_t MQTT_INTERVAL = 30000UL;
 constexpr uint32_t MQTT_RETRY = 7000UL;
 constexpr uint32_t TOUCH_DEBOUNCE = 35;

@@ -18,16 +18,16 @@ Surprised|Curious|ring|ring|open|up|exclaim|center|bounce
 Love|Happy|heart|heart|smile|none|hearts|center|idle
 Wink|Playful|wink|round|smirk|one|none|right|idle
 Confused|Curious|ring|half|zigzag|one|question|left|sway
-Scared|Intense|wide|wide|wave|sad|sweat|center|shake
+Scared|Intense|shock|pill|wave|sad|sweat|center|shake
 Bored|Calm|half|half|flat|none|none|left|breathe
 Excited|Happy|star|star|grin|up|sparkles|center|bounce
-Crying|Sad|droop|droop|open|sad|tears|down|shake
+Crying|Sad|downarc|downarc|open|sad|tears|down|shake
 Laughing|Happy|smile|smile|laugh|none|none|center|bounce
 Suspicious|Curious|half|narrow|smirk|one|none|left|idle
 Dizzy|Special|spiral|spiral|zigzag|none|stars|center|sway
 Sick|Special|cross|half|wave|sad|sweat|down|breathe
 Cool|Playful|shade|shade|smirk|none|none|center|idle
-Shocked|Intense|wide|wide|bigopen|up|exclaim|center|shake
+Shocked|Intense|shock|shock|bigopen|up|exclaim|center|shake
 Annoyed|Intense|half|half|flat|angry|anger|right|idle
 Thinking|Curious|half|round|tiny|one|thought|up|sway
 Embarrassed|Sad|small|small|wave|sad|blush|down|breathe
@@ -40,11 +40,11 @@ Mischievous|Playful|slant|round|smirk|one|sparkles|right|sway
 Shy|Calm|small|wink|tiny|sad|blush|down|breathe
 Nervous|Sad|ring|small|grit|sad|sweat|right|shake
 Ecstatic|Happy|star|smile|laugh|up|confetti|center|bounce
-Frustrated|Intense|angry|angry|wave|angry|steam|center|shake
+Frustrated|Intense|clench|clench|wave|angry|steam|center|shake
 Hopeful|Happy|wide|wide|smile|up|sparkles|up|idle
 Grateful|Happy|smile|smile|smile|sad|hearts|center|breathe
 Nostalgic|Calm|half|droop|smile|sad|thought|left|breathe
-Determined|Intense|slant|slant|flat|angry|none|center|idle
+Determined|Intense|slant|slant|grit|angry|none|center|idle
 Playful|Playful|round|wink|tongue|up|sparkles|right|bounce
 Sarcastic|Playful|narrow|round|smirk|one|none|up|sway
 Smug|Playful|half|half|smirk|up|none|right|idle
@@ -61,32 +61,32 @@ Starstruck|Happy|star|star|open|up|stars|center|bounce
 Drowsy|Calm|half|closed|tiny|none|zzz|down|breathe
 Puzzled|Curious|small|wide|zigzag|sad|question|right|sway
 Devious|Playful|slant|slant|smirk|angry|none|left|idle
-Humble|Calm|droop|half|smile|sad|none|down|breathe
+Humble|Calm|downcast|downcast|smile|sad|none|down|breathe
 Optimistic|Happy|round|wide|grin|up|sun|up|bounce
-Pessimistic|Sad|droop|half|frown|sad|thought|down|breathe
+Pessimistic|Sad|downcast|half|frown|sad|thought|down|breathe
 Focused|Curious|narrow|narrow|flat|angry|target|center|idle
 Daydreaming|Calm|wide|half|smile|none|thought|up|sway
-Miserable|Sad|droop|droop|frown|sad|tears|down|breathe
+Miserable|Sad|downarc|downarc|sob|sad|waterfall|down|breathe
 Cheeky|Playful|wink|slant|tongue|one|blush|left|bounce
-Alert|Everyday|wide|wide|flat|up|exclaim|center|idle
+Alert|Everyday|pill|pill|flat|up|exclaim|center|idle
 Calm|Calm|half|half|smile|none|none|center|breathe
-Furious|Intense|angry|angry|grit|angry|steam|center|shake
+Furious|Intense|flame|flame|roar|angry|steam|center|shake
 Tearful|Sad|ring|droop|tiny|sad|tears|down|breathe
 Hysterical|Happy|smile|smile|laugh|up|tears|center|bounce
 Smitten|Happy|heart|round|smile|up|hearts|right|bounce
 Joyful|Happy|smile|star|grin|up|sun|center|bounce
 Delighted|Happy|round|smile|laugh|up|sparkles|center|bounce
-Tickled|Playful|wink|smile|laugh|none|blush|center|bounce
+Tickled|Playful|chevron|chevron|giggle|none|blush|center|bounce
 Giggling|Happy|closed|smile|grin|none|sparkles|center|bounce
-Celebrating|Happy|star|star|laugh|up|confetti|center|bounce
+Celebrating|Happy|confettiEye|confettiEye|laugh|up|confetti|center|bounce
 Affectionate|Happy|heart|heart|tiny|sad|blush|center|breathe
 Kissy|Playful|closed|wink|kiss|none|hearts|center|sway
 Silly|Playful|cross|round|tongue|one|none|right|bounce
 Goofy|Playful|wide|small|tongue|up|none|left|sway
 Teasing|Playful|wink|half|tongue|one|sparkles|right|bounce
 Sneaky|Playful|narrow|slant|smirk|angry|thought|left|sway
-Innocent|Calm|wide|wide|tiny|sad|blush|up|idle
-Refreshed|Calm|round|round|smile|up|sun|center|breathe
+Innocent|Calm|pupil|pupil|tiny|sad|blush|up|idle
+Refreshed|Calm|crescent|crescent|grin|up|sun|center|breathe
 Meditating|Calm|closed|closed|flat|none|halo|center|breathe
 Dreaming|Calm|closed|smile|smile|none|zzz|center|breathe
 Distracted|Curious|round|half|flat|one|stars|right|sway
@@ -94,17 +94,17 @@ Observant|Curious|wide|round|tiny|one|target|left|idle
 Amazed|Curious|star|ring|bigopen|up|sparkles|center|bounce
 Perplexed|Curious|ring|spiral|zigzag|one|question|center|sway
 Snooping|Curious|small|narrow|tiny|one|target|right|sway
-Disappointed|Sad|droop|droop|flat|sad|thought|down|breathe
+Disappointed|Sad|downarc|half|flat|sad|thought|down|breathe
 Lonely|Sad|small|small|frown|sad|tears|down|breathe
 Exhausted|Sad|half|half|open|sad|zzz|down|breathe
 Startled|Intense|wide|small|open|up|exclaim|center|shake
 Panicked|Intense|ring|ring|wave|sad|steam|center|shake
 Defiant|Intense|slant|narrow|grit|angry|none|right|idle
 Disgusted|Intense|narrow|cross|zigzag|angry|sweat|left|shake
-Robot|Special|square|square|flat|none|antenna|center|idle
+Robot|Special|pixel|pixel|robotbar|none|antenna|center|idle
 Glitch|Special|cross|diamond|zigzag|one|pixels|center|shake
 Alien|Special|diamond|diamond|tiny|up|antenna|center|sway
-Pirate|Special|patch|round|smirk|one|none|right|idle
+Pirate|Special|patch|pupil|smirk|one|none|right|idle
 Cyclops|Special|cyclops|none|grin|up|none|center|bounce
 Pixel Joy|Special|square|square|grin|up|pixels|center|bounce
 Power Saving|Special|narrow|closed|flat|none|battery|center|breathe"""
@@ -172,7 +172,44 @@ class Face:
                        "small": (28, 32, 12), "square": (42, 40, 5)}[kind]
             self.rect(x-w//2, y-h//2, w, h, r)
             self.ellipse(x+gx, y+gy, 7 if kind == "small" else 9, 8 if kind == "small" else 10, bg=True)
-        elif kind in ("half", "narrow", "slant", "angry", "droop"):
+        elif kind == "flame":
+            self.solid([(x-24,y-18),(x+24,y-18),(x+side*13,y+20),(x-side*18,y+14)],(x,y))
+            self.triangle((x-7,y-6),(x+7,y-6),(x,y+9),bg=True)
+        elif kind == "downarc":
+            self.poly([(x-21,y-5),(x-12,y+5),(x,y+10),(x+12,y+5),(x+21,y-5)],4)
+        elif kind == "pixel":
+            self.rect(x-22,y-18,44,36,1)
+            self.rect(x-16,y-12,32,24,0,bg=True)
+            self.rect(x+gx-5,y+gy-5,10,10,0)
+        elif kind == "shock":
+            self.ellipse(x,y,20,25)
+            self.ellipse(x+gx,y+gy,4,5,bg=True)
+        elif kind == "pill":
+            self.rect(x-12,y-25,24,50,12)
+            self.ellipse(x+gx//2,y+gy,6,11,bg=True)
+        elif kind == "chevron":
+            self.poly([(x-17,y+7),(x,y-13),(x+17,y+7)],5)
+            self.line(x-8,y+10,x+8,y+10,3)
+        elif kind == "clench":
+            self.poly([(x+side*19,y-15),(x-side*9,y),(x+side*19,y+15)],6)
+        elif kind == "crescent":
+            self.ellipse(x,y,22,17)
+            self.ellipse(x,y+7,18,14,bg=True)
+        elif kind == "downcast":
+            self.ring(x,y+4,20,15,3)
+            self.ellipse(x+gx,y+10,6,5)
+            self.line(x-21,y-10,x+21,y-10,3)
+        elif kind == "pupil":
+            self.ring(x,y,21,25,3)
+            self.ellipse(x+gx,y+gy,13,15)
+            self.ellipse(x+gx-5,y+gy-6,4,4,bg=True)
+        elif kind == "confettiEye":
+            self.star(x,y,20)
+            self.ellipse(x,y,6,6,bg=True)
+        elif kind == "slant":
+            self.solid([(x-22,y+side*10-8),(x+22,y-side*10-8),(x+22,y+14),(x-22,y+14)],(x,y+4))
+            self.ellipse(x+gx,y+5,6,6,bg=True)
+        elif kind in ("half", "narrow", "angry", "droop"):
             if kind == "narrow":
                 self.rect(x-22, y-9, 44, 18, 6)
                 self.ellipse(x+gx, y, 7, 6, bg=True)
@@ -271,6 +308,19 @@ class Face:
             self.ellipse(x,y+2,24,11)
             self.rect(x+1,y+4,16,14,6)
             self.line(x+9,y+6,x+9,y+15,2,bg=True)
+        elif kind == "roar":
+            self.solid([(x-25,y-6),(x+25,y-6),(x+18,y+17),(x-18,y+17)],(x,y+4))
+            self.triangle((x-19,y-4),(x-6,y-4),(x-12,y+6),bg=True)
+            self.triangle((x+6,y-4),(x+19,y-4),(x+12,y+6),bg=True)
+        elif kind == "sob":
+            self.ellipse(x,y+4,18,15)
+            self.ellipse(x,y+6,11,9,bg=True)
+        elif kind == "robotbar":
+            for i in range(7):
+                self.rect(x-24+i*7,y,5,12,0)
+        elif kind == "giggle":
+            self.poly([(x-23,y-3),(x-12,y+12),(x+12,y+12),(x+23,y-3)],5)
+            self.line(x-16,y+1,x+16,y+1,3)
         elif kind == "kiss":
             self.poly([(x-9,y-4),(x+4,y),(x-3,y+3),(x+5,y+7),(x-9,y+10)],4)
         else:
@@ -295,6 +345,10 @@ class Face:
             for x in (left-13,right+13):
                 self.ellipse(x,74,4,8)
                 self.triangle((x-4,72),(x+4,72),(x,64))
+        elif kind == "waterfall":
+            for x in (left-13,right+13):
+                self.rect(x-4,58,8,31,3)
+                self.ellipse(x,92,5,3)
         elif kind == "sweat":
             self.ellipse(143,42,5,9)
             self.triangle((138,40),(148,40),(143,28))

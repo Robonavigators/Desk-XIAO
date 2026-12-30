@@ -114,9 +114,11 @@ The quick actions menu has Wi-Fi Setup, Refresh Weather, Alarms, Robot Eyes, Clo
 
 Your selected text color is used on every TFT screen. Deep sleep is not automatic; when the deep-sleep routine is used, the display shows **Going to Deep Sleep** and **Zzz** before switching off.
 
+Use the eye icon beside a password field to show or hide the text you are entering. Saved passwords remain hidden.
+
 ### Emotions
 
-Open **Emotions** in the dashboard to browse, search or filter 100 expressions. The tiles preview the actual face artwork; tap any tile to switch the TFT to that expression immediately. The selected face uses your saved TFT color and is remembered after a short delay.
+Open **Emotions** in the dashboard to search or scroll through all 100 expressions in a single library. The tiles preview the actual face artwork; tap any tile to switch the TFT to that expression immediately. The selected face uses your saved TFT color and is remembered after a short delay.
 
 Expression selection works on your regular local Wi-Fi and on the setup hotspot. The library can be browsed even when the device is offline. An active alarm or firmware installation takes priority; selecting from the setup hotspot can dismiss the recovery screen without closing the hotspot. Other settings remain setup-hotspot only.
 

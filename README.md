@@ -72,16 +72,6 @@ A full USB flash may overwrite settings, so back up any information you need fir
 | [Desk-XIAO-Full.ino](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/Desk-XIAO-Full.ino) | Complete Arduino sketch in one file |
 | [SHA256SUMS.txt](https://github.com/Robonavigators/Desk-XIAO/releases/latest/download/SHA256SUMS.txt) | Checksums for all three files |
 
-To verify the full binary, run the command below and compare the result with its entry in SHA256SUMS.txt.
-
-~~~sh
-# macOS
-shasum -a 256 Desk-XIAO.bin
-
-# Linux
-sha256sum Desk-XIAO.bin
-~~~
-
 ## First setup
 
 1. Power on Desk-XIAO. The screen shows **Desk-XIAO** and **Starting...**.
@@ -154,38 +144,29 @@ Desk-XIAO supports MQTT Discovery. Connect Home Assistant to your local MQTT bro
 
 MQTT is not encrypted by the firmware. Use a trusted network and a private broker.
 
-## Build from source
+## Upload using Arduino IDE
 
-If you want to change the code instead of flashing a ready-made binary:
+Use this method if you want to edit the firmware before uploading it.
 
-1. Clone the repository or download the source. Alternatively, download Desk-XIAO-Full.ino from Releases and place it in a folder called Desk-XIAO-Full.
-2. Install the Espressif ESP32 board package in Arduino IDE and select **XIAO_ESP32S3**. If needed, add the [ESP32 boards package URL](https://espressif.github.io/arduino-esp32/package_esp32_index.json) in Preferences.
-3. Install the libraries below.
-4. Copy [TFT_eSPI_User_Setup.h](config/TFT_eSPI_User_Setup.h) to the TFT_eSPI library's User_Setup.h. Check that the panel driver and color order match your display.
-5. Open [Firmware/Desk-XIAO/Desk-XIAO.ino](Firmware/Desk-XIAO/Desk-XIAO.ino) or the downloaded single-file sketch.
-6. Verify and upload using Arduino IDE.
+1. Install [Arduino IDE](https://www.arduino.cc/en/software/) on your computer.
+2. Open Arduino IDE and go to **Preferences**. Add this URL to **Additional Boards Manager URLs**:
 
-| Dependency | Version |
-| --- | --- |
-| ESP32 board package | 3.3.5 |
-| TFT_eSPI | 2.5.43 |
-| ArduinoJson | 7.4.3 |
-| PubSubClient | 2.8 |
+   `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
 
-With the same dependencies installed, Arduino CLI users can run:
+3. Open **Boards Manager**, search for **esp32**, and install **esp32 by Espressif Systems**, version **3.3.5**.
+4. Connect your XIAO ESP32-S3 with a USB data cable. Select **XIAO_ESP32S3** and its port from the board selector.
+5. Open **Library Manager** and install:
+   - **TFT_eSPI** by Bodmer, version **2.5.43**
+   - **ArduinoJson** by Benoit Blanchon, version **7.4.3**
+   - **PubSubClient** by Nick O'Leary, version **2.8**
+6. Download the repository using GitHub's **Code → Download ZIP** button and unzip it.
+7. Find `config/TFT_eSPI_User_Setup.h` in the downloaded folder. Copy its contents into the `User_Setup.h` file inside your installed **TFT_eSPI** library folder, replacing that file's contents. This tells the library which display and pins Desk-XIAO uses.
+8. Open `Firmware/Desk-XIAO/Desk-XIAO.ino` in Arduino IDE. Keep the other files in that folder alongside it.
+9. Click **Verify** (✓), then **Upload** (→).
 
-~~~sh
-arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 Firmware/Desk-XIAO
-~~~
+You can also download **Desk-XIAO-Full.ino** from the [latest release](https://github.com/Robonavigators/Desk-XIAO/releases/latest). Put it in a folder named `Desk-XIAO-Full`, open it in Arduino IDE and follow the same board, library and display setup steps above.
 
-The maintained source is in [Firmware/Desk-XIAO](Firmware/Desk-XIAO). The single-file sketch is generated automatically for releases. Edit [web/dashboard.html](web/dashboard.html) to change the interface, or [tools/generate_emotions.py](tools/generate_emotions.py) to change the emotion artwork. Then run:
-
-~~~sh
-python3 tools/generate_emotions.py
-python3 tools/embed_dashboard.py
-~~~
-
-GitHub Actions builds both sketch formats before publishing a release. A release is created only when firmware source, its dashboard or display configuration differs from the previous release.
+The modular sketch includes the dashboard as generated firmware source. Editing `web/dashboard.html` alone does not update the dashboard on the device.
 
 ## Troubleshooting
 

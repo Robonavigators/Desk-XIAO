@@ -451,6 +451,21 @@ void configureRoutes() {
     web.sendHeader("Cache-Control", "no-store");
     web.send(200, "application/json", response);
   });
+  web.on("/api/device/reboot", HTTP_POST, []() {
+    if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
+    if (firmwareInstallBusy() || activeAlarm >= 0) { web.send(409, "text/plain", "Wait for the alarm or update to finish"); return; }
+    web.send(200, "text/plain", "Rebooting");
+    delay(150);
+    ESP.restart();
+  });
+  web.on("/api/device/sleep", HTTP_POST, []() {
+    if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
+    if (firmwareInstallBusy() || activeAlarm >= 0) { web.send(409, "text/plain", "Wait for the alarm or update to finish"); return; }
+    if (digitalRead(TOUCH_PIN) == HIGH) { web.send(409, "text/plain", "Release the touch sensor first"); return; }
+    web.send(200, "text/plain", "Going to deep sleep");
+    delay(150);
+    deepSleep();
+  });
   web.on("/api/firmware/check", HTTP_POST, []() {
     if (!setupWriteAuthorized()) { web.send(403, "text/plain", "Setup hotspot only"); return; }
     if (!requestFirmwareCheck()) { web.send(409, "text/plain", "Update check unavailable"); return; }
